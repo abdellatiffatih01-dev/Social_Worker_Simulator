@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0808"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@300;400;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/sws.css"><script src="assets/js/sws-boot.js"></script>
+<title data-i18n="cr.title">محاكي المساعد الاجتماعي — المسار المهني</title>
+<style>
+/* ---------- Onglets de pistes ---------- */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line-2);margin-bottom:26px;overflow-x:auto}
+.tab{position:relative;display:inline-flex;align-items:center;gap:10px;padding:16px 26px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .3s}
+html[lang=ar] .tab{font-size:15px;letter-spacing:0}
+.tab .i{font-size:17px}
+.tab small{font-family:var(--f-display);font-size:15px;letter-spacing:.06em;padding:2px 8px;border:1px solid var(--line-2);border-radius:12px;color:var(--faint)}
+.tab:hover{color:var(--paper)}
+.tab[aria-selected=true]{color:var(--paper)}
+.tab[aria-selected=true]::after{content:"";position:absolute;inset:auto 0 -1px 0;height:2px;background:var(--red)}
+.tab[aria-selected=true] small{color:var(--gold);border-color:var(--gold)}
+.track-head{display:flex;justify-content:space-between;align-items:flex-start;gap:30px;margin-bottom:22px}
+.track-head p{max-width:70ch;color:var(--paper-2);font-size:14.5px;line-height:1.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line-2);font-size:12px;font-weight:700;color:var(--paper-2)}
+.chip .i{font-size:14px;color:var(--gold)}
+.chip.is-locked{opacity:.5;border-style:dashed}
+.chip.is-locked .i{color:var(--muted)}
+.disclaimer{margin-bottom:22px;padding:12px 16px;border-inline-start:3px solid var(--gold);background:var(--ink-2);font-size:12.5px;color:var(--paper-2);line-height:1.8}
+
+/* ---------- Cartes de dossiers ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:1180px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.case{position:relative;display:flex;flex-direction:column;text-align:start;background:var(--ink-2);border:1px solid var(--line-2);overflow:hidden;transition:transform .45s var(--ease),border-color .3s,box-shadow .45s}
+.case:hover{transform:translateY(-5px);border-color:var(--line-3);box-shadow:var(--shadow)}
+.case.is-locked{cursor:not-allowed}
+.case.is-locked:hover{transform:none;box-shadow:none}
+.case-fig{position:relative;height:178px;background:radial-gradient(120% 90% at 50% 10%,var(--ink-4),var(--ink-3));overflow:hidden;border-bottom:1px solid var(--line)}
+.case-fig>.cimg{position:absolute;inset:0;transform-origin:50% 0;transition:transform .8s var(--ease)}
+.case:hover .case-fig>.cimg{transform:scale(1.05)}
+.case.is-locked .case-fig>.cimg{filter:grayscale(1) brightness(.6)}
+.case-sit{position:absolute;z-index:2;inset-block-end:10px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.52);backdrop-filter:blur(4px);border-radius:12px}
+.case-sit .i{font-size:12px;color:var(--gold)}
+.case-fig::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(to top,var(--ink-2),transparent)}
+.case-no{position:absolute;z-index:2;inset-block-start:12px;inset-inline-start:14px;font-family:var(--f-display);font-size:15px;letter-spacing:.14em;color:var(--paper-2);padding:3px 9px;background:rgba(var(--shade),.7);backdrop-filter:blur(6px);direction:ltr}
+.case-ma{position:absolute;z-index:2;inset-block-start:12px;inset-inline-end:14px;font-size:11px;font-weight:800;letter-spacing:.14em;padding:4px 10px;background:var(--red);color:var(--on-red)}
+html[lang=ar] .case-ma{font-size:12px;letter-spacing:0}
+.case-lock{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:8px;background:rgba(var(--shade),.55);backdrop-filter:blur(2px);text-align:center;padding:16px}
+.case-lock .i{font-size:34px;color:var(--gold)}
+.case-lock span{font-size:12.5px;font-weight:700;color:var(--paper);max-width:24ch}
+.case-body{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;flex:1}
+.diff{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+html[lang=ar] .diff{font-size:13px;letter-spacing:0}
+.diff i{width:16px;height:4px;background:var(--ink-5)}
+.diff--easy{color:var(--ok)}.diff--medium{color:var(--warn)}.diff--hard{color:var(--bad)}
+.diff--easy i:nth-child(-n+1),.diff--medium i:nth-child(-n+2),.diff--hard i{background:currentColor}
+.case h3{font-size:21px;font-weight:800;line-height:1.3}
+html[lang=ar] .case h3{font-size:22px}
+.case-loc{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--gold);font-weight:600}
+.case-loc .i{font-size:14px}
+.case p{font-size:13.5px;color:var(--paper-2);line-height:1.8;flex:1}
+.case-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.case-st{font-size:12px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:2px}
+.case-st b{font-family:var(--f-display);font-size:22px;letter-spacing:.04em;color:var(--paper);font-weight:400;line-height:1}
+.case-st b.ok{color:var(--ok)}.case-st b.mid{color:var(--gold)}.case-st b.low{color:var(--bad)}
+.case-go{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--paper)}
+html[lang=ar] .case-go{font-size:14px;letter-spacing:0}
+.case-go .i{font-size:16px;color:var(--red);transition:transform .35s var(--ease)}
+.case:hover .case-go .i{transform:translateX(calc(5px*var(--dir)))}
+
+/* ---------- Fenêtre de simulation ---------- */
+#sim{width:min(960px,95vw)}
+.sim{display:flex;flex-direction:column;max-height:min(880px,94dvh);background:var(--ink-2);border:1px solid var(--line-2);position:relative;box-shadow:var(--shadow)}
+.sim::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(var(--ang),var(--red),transparent)}
+.sim-head{display:flex;align-items:center;gap:18px;padding:20px 26px;border-bottom:1px solid var(--line)}
+.sim-av{width:62px;height:62px;border-radius:50%;overflow:hidden;background:var(--ink-4);border:1px solid var(--line-2);flex:none}
+.sim-av svg{width:100%;height:100%}
+.sim-head .ttl{flex:1;min-width:0}
+.sim-head h2{font-size:22px;font-weight:800;line-height:1.3;margin-top:2px}
+.sim-step{font-family:var(--f-display);font-size:15px;letter-spacing:.14em;color:var(--gold);white-space:nowrap}
+.sim-body{padding:26px 30px 30px;overflow:auto;display:flex;flex-direction:column;gap:20px}
+.sim-body>*{flex:none}
+.sim-text{padding:20px 24px;border-inline-start:3px solid var(--red);background:var(--ink-3);font-size:17px;line-height:2;color:var(--paper)}
+html[lang=ar] .sim-text{font-size:18.5px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;align-items:flex-start;gap:16px;width:100%;padding:16px 20px;text-align:start;background:var(--ink-3);border:1px solid var(--line-2);font-size:15px;line-height:1.75;transition:border-color .3s,background .3s,transform .35s var(--ease)}
+.choice:hover{border-color:var(--paper);background:var(--hover);transform:translateX(calc(4px*var(--dir)))}
+.choice .n{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;margin-top:2px;border:1px solid var(--line-3);font-family:var(--f-display);font-size:15px;color:var(--gold)}
+.sim-note{font-size:12px;color:var(--gold);font-weight:600;line-height:1.7}
+.sim-end{display:flex;flex-direction:column;gap:18px}
+.tier{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:8px 16px;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;border:1px solid currentColor}
+html[lang=ar] .tier{font-size:15px;letter-spacing:0}
+.tier--excellent,.tier--good{color:var(--ok)}.tier--partial{color:var(--warn)}.tier--fail{color:var(--bad)}
+.tier .i{font-size:16px}
+.out-meter{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;font-size:12.5px;color:var(--muted);font-weight:600}
+.out-meter .bar{height:5px}
+.out-meter b{font-family:var(--f-display);font-size:22px;color:var(--paper);font-weight:400;letter-spacing:.04em}
+.trail h4{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+html[lang=ar] .trail h4{font-size:14px;letter-spacing:0}
+.trail ol{display:flex;flex-direction:column;gap:8px;counter-reset:t}
+.trail li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:10px 14px;background:var(--ink-3);border:1px solid var(--line);font-size:13.5px;line-height:1.7;color:var(--paper-2)}
+.trail li::before{counter-increment:t;content:counter(t);font-family:var(--f-display);font-size:16px;color:var(--gold);line-height:1.5}
+.trail .v{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border:1px solid currentColor;white-space:nowrap;margin-top:2px}
+html[lang=ar] .trail .v{font-size:12px;letter-spacing:0}
+.trail .v.good{color:var(--ok)}.trail .v.mixed{color:var(--warn)}.trail .v.poor{color:var(--bad)}
+.sim-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.sim-stagewrap{position:relative;flex:none}
+.sim .stage{height:clamp(190px,31vh,270px);border-width:0 0 1px;border-radius:0}
+.sit-chip{position:absolute;z-index:6;top:12px;left:14px;display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);border-radius:14px;pointer-events:none}
+.sit-chip .i{font-size:14px;color:var(--gold)}
+@media (max-height:700px){.sim .stage{height:clamp(150px,26vh,200px)}}
+@media (prefers-reduced-motion:reduce){.case,.case-fig>.cimg,.choice{transition:none}}
+</style>
+</head>
+<body>
+<script src="assets/js/sws-icons.js"></script><div class="curtain"></div>
+<header class="nav is-solid"><a class="brand" href="index.html" data-nav aria-label="Social Worker Simulator"><svg class="i mark" aria-hidden="true"><use href="#i-logo"/></svg><div><b>SOCIAL WORKER</b><span>SIMULATOR</span></div></a><div class="nav-right"><nav class="links" data-i18n-attr="aria-label:nav.modes"><a href="index.html" data-nav data-i18n="nav.home"></a><a href="TRAINING MODE.html" data-nav data-i18n="nav.training"></a><a href="CAREER MODE.html" data-nav class="is-active" aria-current="page" data-i18n="nav.career"></a><a href="MULTIPLAYER MODE.html" data-nav data-i18n="nav.multi"></a><a href="SKILLS LAB.html" data-nav data-i18n="nav.lab"></a><a href="TOOLS STUDIO.html" data-nav data-i18n="nav.tools"></a><a href="PROFILE.html" data-nav data-i18n="nav.profile"></a></nav><div class="ctl"><div class="seg" role="group" aria-label="Language"><button type="button" class="ar" data-lang="ar" aria-pressed="false" data-sfx="none">ع</button><button type="button" data-lang="fr" aria-pressed="false" data-sfx="none">FR</button><button type="button" data-lang="en" aria-pressed="false" data-sfx="none">EN</button></div><button type="button" class="icon-btn theme-btn" data-theme-btn data-sfx="soft"><svg class="i t-auto" aria-hidden="true"><use href="#i-auto"/></svg><svg class="i t-light" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i t-dark" aria-hidden="true"><use href="#i-moon"/></svg></button><button type="button" class="icon-btn theme-btn" data-open-settings data-sfx="none" data-i18n-attr="aria-label:nav.settings;title:nav.settings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button><a class="pchip" href="PROFILE.html" data-nav data-profile-chip></a><button class="vinyl vinyl--sm" data-vinyl aria-pressed="false" aria-label="Play / pause music" title="Through the open window" data-sfx="none"><span class="vinyl-plinth"></span><span class="vinyl-disc"><span class="vinyl-label"></span></span><span class="vinyl-arm"><span class="vinyl-rod"></span><span class="vinyl-head"></span></span><span class="vinyl-caption">Through the open window</span></button></div></div></header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow" data-i18n="cr.eyebrow">الوضع 02 · المسار المهني</p>
+      <h1 style="margin-top:16px"><span>Career</span> <span class="red">Mode</span></h1>
+      <p class="lead" data-i18n="cr.lead"></p>
+    </div>
+    <div class="pcard" id="pcard"></div>
+  </div>
+
+  <div class="tabs" role="tablist" id="tabs" data-i18n-attr="aria-label:cr.tabs"></div>
+  <section id="track"></section>
+  <p class="sim-note" id="notAr" hidden style="margin-top:22px" data-i18n="common.notAr"></p>
+</main>
+
+<footer class="credit"><span class="by"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b data-i18n="credit.by">إنشاء: عبد اللطيف فاتح</b></span><span data-i18n="credit.rights">كل حقوق محفوظة 2026 - 2027</span></footer>
+
+<dialog id="sim" aria-labelledby="simTitle">
+  <div class="sim">
+    <header class="sim-head">
+      <div class="sim-av" id="simAv"></div>
+      <div class="ttl"><span class="eyebrow" id="simEyebrow"></span><h2 id="simTitle"></h2></div>
+      <span class="sim-step latin" id="simStep"></span>
+      <button type="button" class="icon-btn" id="simClose" data-sfx="none" data-i18n-attr="aria-label:common.close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="sim-stagewrap"><div id="simStage" role="img" data-i18n-attr="aria-label:cr.stage"></div><span class="sit-chip" id="simSit" hidden></span></div>
+    <div class="sim-body" id="simBody"></div>
+  </div>
+</dialog>
+
+<script src="assets/js/sws-core.js"></script><script src="assets/js/sws-i18n.js"></script><script src="assets/js/sws-lang.js"></script><script src="assets/js/sws-theme.js"></script><script src="assets/js/sws-data.js"></script><script src="assets/js/sws-engine.js"></script><script src="assets/js/sws-config.js"></script><script src="assets/js/sws-remote.js"></script><script src="assets/js/sws-charart.js"></script><script src="assets/js/sws-characters.js"></script><script src="assets/js/sws-anim.js"></script><script src="assets/js/sws-audio.js"></script><script src="assets/js/content-ma.js"></script><script src="assets/js/sws-ui.js"></script>
+<script>
+SWS.i18n.add([
+  ['cr.title', 'محاكي المساعد الاجتماعي — المسار المهني', 'Social Worker Simulator — Parcours professionnel', 'Social Worker Simulator — Career Mode'],
+  ['cr.eyebrow', 'الوضع 02 · المسار المهني', 'Mode 02 · Parcours professionnel', 'Mode 02 · Career path'],
+  ['cr.lead', 'اتخذ قرارات مهنية في وضعيات متشعبة. تُقيَّم كل خطوة حسب الكفاءات الست، وتُحتسب نتيجة التدخل في علامتك النهائية. أفضل محاولة فقط هي التي تمنح نقاط خبرة.', 'Prenez des décisions professionnelles dans des situations à embranchements. Chaque étape est évaluée selon les six compétences et le résultat de l’intervention compte dans votre note. Seule votre meilleure tentative rapporte des XP.', 'Make professional decisions in branching situations. Each step is assessed against the six competencies and the outcome of your intervention counts toward your final score. Only your best attempt earns XP.'],
+  ['cr.tabs', 'مجالات الممارسة', 'Domaines de pratique', 'Practice areas'],
+  ['cr.track.ma', 'المغرب', 'Maroc', 'Morocco'], ['cr.track.edu', 'التعليم', 'Éducation', 'Education'], ['cr.track.med', 'المستشفى', 'Hôpital', 'Hospital'], ['cr.track.law', 'قضاء الأسرة', 'Justice familiale', 'Family justice'],
+  ['cr.track.ma.d', 'حالات مغربية جديدة مبنية على الإطار المؤسساتي الوطني: المدرسة القروية، الحي، المستعجلات، فضاء صحة الشباب وحماية الطفولة. تُفتح تدريجياً مع رتبتك.', 'Nouveaux dossiers marocains ancrés dans le cadre institutionnel national : école rurale, quartier, urgences, espace santé jeunes et protection de l’enfance. Ils s’ouvrent au fil de votre rang.', 'New Moroccan cases grounded in the national institutional framework: rural school, neighbourhood, emergency room, youth health space and child protection. They unlock as your rank grows.'],
+  ['cr.track.edu.d', 'تدخلات في الوسط المدرسي لضمان التوافق النفسي والاجتماعي للتلاميذ ومحاربة الهدر المدرسي.', 'Interventions en milieu scolaire pour le bien-être psychosocial des élèves et contre le décrochage.', 'Interventions in schools to support pupils’ psychosocial adjustment and prevent drop-out.'],
+  ['cr.track.med.d', 'مرافقة المرضى وعائلاتهم لتجاوز الصعوبات المرتبطة بالاستشفاء.', 'Accompagner les patients et leurs familles face aux difficultés liées à l’hospitalisation.', 'Supporting patients and families through the difficulties of hospitalisation.'],
+  ['cr.track.law.d', 'إجراء الأبحاث الاجتماعية وتقديم الاستشارة في قضايا الأسرة.', 'Enquêtes sociales et conseil dans les affaires familiales.', 'Social inquiries and advice in family-law cases.'],
+  ['cr.disc', 'الحالات المغربية خيالية للتدريب ومستوحاة من الإطار المؤسساتي الوطني؛ لا تغني عن الرجوع إلى النصوص القانونية والمناشير السارية.', 'Les dossiers marocains sont fictifs, conçus pour la formation et inspirés du cadre institutionnel national ; ils ne remplacent pas les textes et circulaires en vigueur.', 'The Moroccan cases are fictional training material inspired by the national institutional framework; they do not replace the laws and circulars in force.'],
+  ['cr.insts', 'المؤسسات الافتراضية', 'Institutions virtuelles', 'Virtual institutions'],
+  ['cr.diff.easy', 'سهل', 'Facile', 'Easy'], ['cr.diff.medium', 'متوسط', 'Intermédiaire', 'Medium'], ['cr.diff.hard', 'صعب', 'Difficile', 'Hard'],
+  ['cr.ma', 'المغرب', 'MAROC', 'MOROCCO'],
+  ['cr.new', 'لم تُجرَّب بعد', 'Pas encore tentée', 'Not attempted yet'], ['cr.best', 'أفضل نتيجة مهنية', 'Meilleur score professionnel', 'Best professional score'],
+  ['cr.tries', '{n} محاولة', '{n} tentative(s)', '{n} attempt(s)'],
+  ['cr.start', 'ابدأ التدخل', 'Démarrer', 'Start'], ['cr.replay', 'أعد المحاولة', 'Rejouer', 'Replay'],
+  ['cr.lockedAt', 'تُفتح عند رتبة «{r}»', 'Se débloque au rang « {r} »', 'Unlocks at rank “{r}”'],
+  ['cr.step', 'القرار {n}', 'Décision {n}', 'Decision {n}'], ['cr.stepEnd', 'النتيجة', 'Résultat', 'Outcome'],
+  ['cr.outcome', 'نتيجة التدخل', 'Résultat de l’intervention', 'Intervention outcome'],
+  ['cr.trail', 'مسار قراراتك', 'Votre parcours de décisions', 'Your decision trail'],
+  ['cr.report', 'تقرير المهمة والكفاءات', 'Rapport de mission et compétences', 'Mission & competency report'],
+  ['cr.retry', 'أعد المحاولة', 'Réessayer', 'Try again'],
+  ['cr.legacyNote', 'نص هذا السيناريو الأصلي متوفر بالعربية فقط.', 'Le texte de ce scénario d’origine n’existe qu’en arabe.', 'This original scenario’s text is available in Arabic only.'],
+  ['cr.mc.sub', 'نتيجة التدخل: {t}', 'Issue : {t}', 'Outcome: {t}'],
+  ['cr.you', 'أنت', 'Vous', 'You'],
+]);
+
+(function () {
+  'use strict';
+  var $ = SWS.$, $$ = SWS.$$, esc = SWS.esc, t = SWS.t;
+
+  /* ------------------------------------------------------------------
+     Scénarios d’origine (neuf dossiers) : textes inchangés
+     ------------------------------------------------------------------ */
+  var LEGACY = {
+            // --- حالات التعليم (Tab 1) ---
+            edu_1: {
+                start: {
+                    text: "التقيت بالطالب في مكتبك. يبدو متوتراً، يتجنب التواصل البصري، ويقبض على هاتفه بشدة. زملائه يتجنبونه في الاستراحة.",
+                    choices: [
+                        { text: "طلب تسليم الهاتف فوراً لتفتيشه ومعرفة ما يخفيه", next: "edu1_force" },
+                        { text: "تجاهل موضوع الهاتف مؤقتاً وسؤاله عن هواياته لكسر الجليد", next: "edu1_icebreak" },
+                        { text: "استدعاء والديه فوراً لمناقشة تراجع درجاته أمامه", next: "edu1_parents" }
+                    ]
+                },
+                edu1_force: { text: "شعر الطالب بالتهديد وانتهاك الخصوصية. انهار باكياً ورفض التحدث تماماً. في اليوم التالي انقطع عن المدرسة. (فشل ذريع)", choices: [] },
+                edu1_parents: { text: "حضر الوالدان وقاما بتوبيخه بشدة أمامك بسبب درجاته. زادت عزلته وشعر أنك ضده ولست معه. (فشل)", choices: [] },
+                edu1_icebreak: {
+                    text: "بدأ يسترخي تدريجياً عندما تحدثتم عن ألعاب الفيديو. بعد قليل، ألمح إلى أن 'الجميع يكرهه على الإنترنت'.",
+                    choices: [
+                        { text: "إبلاغ الإدارة للبحث في هواتف جميع زملاء الصف لتقصي الحقائق", next: "edu1_admin" },
+                        { text: "طمأنته أن مكتبك مكان آمن تماماً، وطلب رؤية الرسائل متى ما كان مستعداً", next: "edu1_trust" }
+                    ]
+                },
+                edu1_admin: { text: "أثار تفتيش الإدارة غضب الطلاب، فعرفوا أنه هو من أبلغ. زاد التنمر عليه بشكل سري وأكثر قسوة. (فشل جزئي)", choices: [] },
+                edu1_trust: {
+                    text: "أراك رسائل تهديد وتنمر قاسية من حسابات وهمية. قمت بتوثيقها، وبالتنسيق السري مع الإدارة والشرطة الإلكترونية، تم إيقاف المتنمرين وتوفير حماية ودعم نفسي للطالب. عاد لحيويته. (نجاح ممتاز)", choices: []
+                }
+            },
+            edu_2: {
+                start: {
+                    text: "التلميذة المهاجرة تجلس في زاوية الفصل. لا تفهم اللغة جيداً، وقامت اليوم بكسر أقلام زميلها عندما حاول التحدث معها.",
+                    choices: [
+                        { text: "تطبيق لائحة العقوبات وإرسالها للحجز الإداري", next: "edu2_punish" },
+                        { text: "إلحاقها ببرنامج مكثف لتعلم اللغة بعد الدوام مباشرة", next: "edu2_language" },
+                        { text: "دمجها في ورشة فنية (الرسم/الموسيقى) حيث لا تشكل اللغة عائقاً", next: "edu2_art" }
+                    ]
+                },
+                edu2_punish: { text: "شعرت بالنبذ والظلم. زادت عدوانيتها كآلية دفاعية، وانتهى الأمر بطلب أهلها نقلها لمدرسة أخرى. (فشل)", choices: [] },
+                edu2_language: { text: "البرنامج المكثف زاد من إرهاقها وشعورها بالاختلاف عن البقية. التحسن بطيء جداً وما زالت منعزلة. (نجاح محدود)", choices: [] },
+                edu2_art: {
+                    text: "أبدعت في ورشة الرسم. بدأ زملاؤها في إبداء الإعجاب بلوحاتها، مما خلق لغة تواصل بديلة. انكسر الحاجز النفسي قليلاً.",
+                    choices: [
+                        { text: "الاكتفاء بهذا التقدم وتركها تندمج تدريجياً بنفسها", next: "edu2_good" },
+                        { text: "تعيين 'زميل مرافق' (Buddy) من المتطوعين لمساعدتها في الترجمة والاندماج", next: "edu2_excellent" }
+                    ]
+                },
+                edu2_good: { text: "تحسنت حالتها كثيراً وبدأت تبتسم، رغم أن تقدمها الأكاديمي لا يزال بطيئاً. (نجاح جيد)", choices: [] },
+                edu2_excellent: { text: "بفضل الزميل المرافق، تعلمت اللغة بسرعة، وكونت صداقات حقيقية، وتحسنت درجاتها. (نجاح مثالي)", choices: [] }
+            },
+            edu_3: {
+                start: { 
+                    text: "الطفل اللاجئ يصاب بنوبات هلع شديدة ويرتعد تحت الطاولة كلما رن جرس الإنذار المدرسي (يذكره بصفارات الإنذار في الحرب).", 
+                    choices: [
+                        { text: "تغيير صوت الجرس المدرسي لجميع الطلاب بقرار من الإدارة", next: "edu3_bell" }, 
+                        { text: "تجاهل الأمر باعتباره سيعتاد عليه مع مرور الوقت", next: "edu3_ignore" },
+                        { text: "إحالته فوراً لطبيب نفسي لبدء علاج سلوكي معرفي متخصص", next: "edu3_therapy" }
+                    ] 
+                },
+                edu3_ignore: { text: "تفاقمت نوبات الهلع وتطورت إلى تبول لاإرادي واكتئاب حاد. (فشل كارثي)", choices: [] },
+                edu3_bell: { text: "تغيير الجرس حل المشكلة داخل المدرسة، لكن الطفل لا يزال يصاب بالهلع في الشارع عند سماع أي صوت مرتفع. المشكلة الأساسية لم تُعالج. (تدخل سطحي)", choices: [] },
+                edu3_therapy: {
+                    text: "بدأ الطفل جلسات إزالة التحسس (Desensitization). طبيبه يطلب منك تحديد دور المدرسة في هذه المرحلة.",
+                    choices: [
+                        { text: "إعفاؤه من الحضور أيام التدريبات الوهمية لإنذار الحريق", next: "edu3_excuse" },
+                        { text: "إبلاغه مسبقاً قبل أي رنين وتدريبه على تقنيات التنفس داخل مكتبك", next: "edu3_breathe" }
+                    ]
+                },
+                edu3_excuse: { text: "عزله عن المواجهة الدورية جعله يشعر بأنه 'مريض دائم' وغير طبيعي. (نجاح جزئي)", choices: [] },
+                edu3_breathe: { text: "تعلم الطفل كيفية السيطرة على ردود أفعاله. مع الوقت، تخلص من صدمة الـ PTSD واستعاد طفولته الطبيعية بفضل التدخل المتكامل. (نجاح عظيم)", choices: [] }
+            },
+
+            // --- حالات المستشفى (Tab 2) ---
+            med_1: {
+                start: { 
+                    text: "مسن خضع لعملية جراحية معقدة. طبياً هو جاهز للخروج اليوم، لكنك اكتشفت أنه يعيش بمفرده تماماً في شقة بالطابق الرابع بلا مصعد.", 
+                    choices: [
+                        { text: "الضغط على الإدارة لإبقائه في المستشفى لأسبوع إضافي", next: "med1_stay" }, 
+                        { text: "الموافقة على خروجه وإعطائه رقم هاتف للطوارئ فقط", next: "med1_out" },
+                        { text: "التواصل مع مؤسسة رعاية اجتماعية لتوفير ممرض منزلي وتجهيز شقته", next: "med1_ngo" }
+                    ] 
+                },
+                med1_stay: { text: "الإدارة رفضت بشدة بسبب الحاجة الماسة للسرير لمرضى آخرين. تم إخراجه بشكل عشوائي وبدون تخطيط. (فشل)", choices: [] },
+                med1_out: { text: "حاول صعود الدرج بمفرده، سقط وتعرض لكسر مضاعف وعاد للمستشفى بحالة أسوأ. (فشل مهني خطير)", choices: [] },
+                med1_ngo: { 
+                    text: "وافقت المؤسسة على توفير سرير طبي وممرض يزوره يومياً، لكنهم يحتاجون لتوقيع قريب من الدرجة الأولى لتغطية التكاليف الرمزية للرعاية.",
+                    choices: [
+                        { text: "دفع التكاليف مؤقتاً من صندوق تبرعات المستشفى الخيري", next: "med1_fund" },
+                        { text: "البحث في سجلاته القديمة عن أي أقارب بعيدين لتوريطهم", next: "med1_search" }
+                    ]
+                },
+                med1_fund: { text: "تم تأمين الرعاية المنزلية فوراً، وتعافى الرجل بكرامة في منزله. (نجاح سريع وفعال)", choices: [] },
+                med1_search: { text: "استغرق البحث أياماً بقي فيها المسن في قسم الانتظار، مما عرضه لعدوى بكتيرية من المستشفى. (تدخل غير موفق)", choices: [] }
+            },
+            med_2: { 
+                start: { 
+                    text: "سائح أجنبي تعرض لحادث سير وحالته حرجة جداً. لا يملك تأميناً صحياً شاملاً، وإدارة المستشفى الخاص تطالب بضمانات مالية قبل إدخاله العناية المركزة.", 
+                    choices: [
+                        { text: "تهديد المستشفى بالصحافة إذا لم يعالجوه فوراً", next: "med2_threat" },
+                        { text: "نصحه بالانتقال لمستشفى حكومي مجاني رغم خطورة حالته", next: "med2_transfer" },
+                        { text: "التواصل الفوري مع سفارة بلده لطلب تدخل قنصلي طارئ وتعهد بالدفع", next: "med2_embassy" }
+                    ] 
+                }, 
+                med2_threat: { text: "تعنتت الإدارة أكثر، وتأخر التدخل الطبي، مما أدى لمضاعفات خطيرة للسائح أدت لبتر ساقه. (فشل)", choices: [] },
+                med2_transfer: { text: "تدهورت حالته في سيارة الإسعاف أثناء النقل بسبب النزيف الداخلي. (فشل كارثي)", choices: [] },
+                med2_embassy: { 
+                    text: "تجاوبت السفارة فوراً وأرسلت تعهداً مالياً. أُدخل العناية المركزة. بعد يومين، استيقظ وهو بحاجة لعملية أخرى باهظة ومستمرة.", 
+                    choices: [
+                        { text: "إطلاق حملة تبرعات علنية على وسائل التواصل الاجتماعي", next: "med2_social" },
+                        { text: "الطلب من السفارة ترتيب نقله طبياً (الإخلاء الطبي) لبلده الأم", next: "med2_evac" }
+                    ] 
+                },
+                med2_social: { text: "الحملة جمعت القليل من المال، وتسببت في مشاكل قانونية مع بلده لانتهاك خصوصية المريض وصورته. (تصرف غير مهني)", choices: [] },
+                med2_evac: { text: "تم التنسيق بنجاح. نُقل بطائرة طبية مجهزة وتلقى علاجه بين أهله بأمان وعلى نفقة دولته. (نجاح احترافي)", choices: [] }
+            },
+            med_3: { 
+                start: { 
+                    text: "أم مهاجرة (غير نظامية) تبكي بهيستيريا وترفض إدخال طفلها لغرفة العلاج الكيماوي، مقتنعة أن المستشفى سيبلغ شرطة الهجرة لترحيلهم.", 
+                    choices: [
+                        { text: "إخبارها بصرامة أن صحة الطفل أهم، وإذا لم توافق ستبلغ حماية الطفولة", next: "med3_threat" }, 
+                        { text: "استدعاء أمن المستشفى للسيطرة عليها وإجبارها على التوقيع", next: "med3_security" },
+                        { text: "طمأنتها بقوة وتفعيل بروتوكول 'السرية الطبية' الذي يمنع التبليغ", next: "med3_trust" }
+                    ] 
+                },
+                med3_threat: { text: "أصيبت بالذعر التام، هربت من المستشفى بطفلها المريض واختفت في الأحياء العشوائية. (فشل ذريع - الطفل في خطر موت محقق)", choices: [] },
+                med3_security: { text: "صراخ وتصوير من المارة، أزمة ثقة كبيرة، ورفضت العلاج تماماً ودخلت في صدمة. (فشل)", choices: [] },
+                med3_trust: { 
+                    text: "هدأت الأم قليلاً، لكنها ما زالت خائفة من كيفية دفع تكاليف العلاج الطويل والمكلف جداً.",
+                    choices: [
+                        { text: "تزوير أوراق الطفل ليعالج كأنه مواطن محلي مشمول بالتأمين", next: "med3_fraud" },
+                        { text: "ربطها بجمعية حقوقية تتكفل بعلاج أطفال المهاجرين قانونياً ومادياً", next: "med3_ngo" }
+                    ]
+                },
+                med3_fraud: { text: "تم اكتشاف التزوير في النظام الإلكتروني. طُردت من وظيفتك، وتعرضت الأم للترحيل الفوري. (جريمة يعاقب عليها القانون)", choices: [] },
+                med3_ngo: { text: "الجمعية تكفلت بالعلاج، وبدأت إجراءات تسوية الوضعية القانونية للأم لأسباب إنسانية. تم إنقاذ الطفل واستقرار الأسرة بالكامل. (نجاح عظيم)", choices: [] }
+            },
+
+            // --- حالات القضاء (Tab 3) ---
+            law_1: { 
+                start: { 
+                    text: "أثناء جلسة البحث الاجتماعي، الأب والأم يتشاجران بحدة أمامك ويحاول كل منهما سحب الطفل (7 سنوات) من يده بقوة لإثبات حبه.", 
+                    choices: [
+                        { text: "الصراخ فيهما، إيقاف الجلسة، وكتابة تقرير سلبي عنهما للقاضي", next: "law1_yell" }, 
+                        { text: "تركهم يتشاجران لتسجيل سلوكهم الحقيقي في التقرير ومراقبتهما", next: "law1_observe" },
+                        { text: "فصل الطفل عنهما فوراً، وإخراجه لغرفة الألعاب المجاورة، ثم إجراء المقابلة معه على انفراد", next: "law1_isolate" }
+                    ] 
+                }, 
+                law1_yell: { text: "زاد التوتر، وانهار الطفل بالبكاء الهستيري، ولم تحصل على أي معلومات حقيقية تفيد مصلحة الطفل. (تدخل غير احترافي)", choices: [] },
+                law1_observe: { text: "تعرض الطفل لأذى نفسي وجسدي خفيف أثناء الشد والجذب. أنت كأخصائي مسؤول عن حمايته أولاً! (فشل)", choices: [] },
+                law1_isolate: { 
+                    text: "الطفل الآن هادئ في غرفتك، يلعب بالألوان. كيف ستسأله عن رغبته في الحضانة والزيارة؟",
+                    choices: [
+                        { text: "سؤاله مباشرة: 'من تحب أكثر، والدك أم والدتك ولماذا؟'", next: "law1_direct" },
+                        { text: "استخدام تقنيات الإسقاط: اللعب بالدمى أو سؤاله عن 'أين يشعر بالأمان عندما ينام؟'", next: "law1_project" }
+                    ]
+                },
+                law1_direct: { text: "الطفل شعر بالذنب والضغط الشديد، ورفض الإجابة تماماً وانزوى في الزاوية. (مقاربة خاطئة جداً للأطفال)", choices: [] },
+                law1_project: { text: "عبر اللعب، اكتشفت أن الأم تعنفه لفظياً والأب يهمله تماماً، لكنه يرتاح في بيت جدته. كتبت تقريراً مفصلاً للقاضي بناءً على ذلك لحماية مصلحته الفضلى. (عمل ممتاز)", choices: [] }
+            },
+            law_2: { 
+                start: { 
+                    text: "نزاع حول حضانة أطفال. الأم البرازيلية تبكي وتشتكي، وتكتشف من زلة لسانها أنها حجزت تذاكر سفر باتجاه واحد لها وللأطفال ليلة الغد، دون علم الأب.", 
+                    choices: [
+                        { text: "إخبار الأب فوراً ليتصرف هو معها ويمنعها بطريقته", next: "law2_tell_dad" },
+                        { text: "إقناع الأم ودياً بإلغاء التذاكر وانتظار حكم المحكمة النهائي", next: "law2_talk" },
+                        { text: "طلب حجز جوازات سفر الأطفال من القاضي بشكل عاجل (منع سفر احترازي)", next: "law2_block" }
+                    ] 
+                }, 
+                law2_tell_dad: { text: "ذهب الأب واعتدى عليها بالضرب المبرح في منزلها. تعقدت القضية جنائياً وأصبحت أنت السبب. (تصرف غير حكيم)", choices: [] },
+                law2_talk: { text: "أظهرت لك الموافقة، لكنها سافرت فجراً. حدث اختطاف دولي للأطفال وأصبحت أنت تحت المساءلة الوظيفية. (فشل كارثي)", choices: [] },
+                law2_block: { 
+                    text: "صدر الأمر العاجل وتم منعهم في المطار. عادت الأم غاضبة جداً ومحطمة إلى المحكمة وتهدد بالانتحار.",
+                    choices: [
+                        { text: "طلب احتجازها في مصحة نفسية لعدم أهليتها كأم", next: "law2_asylum" },
+                        { text: "ترتيب جلسة وساطة عاجلة بحضور مترجم وممثل عن سفارتها لضمان حقوقها وطمأنتها", next: "law2_mediate" }
+                    ]
+                },
+                law2_asylum: { text: "تدمير كامل لمستقبل الأم والأطفال. حل جذري ومبالغ فيه ألحق ضرراً نفسياً عميقاً بالأطفال. (فشل)", choices: [] },
+                law2_mediate: { text: "شرح الممثل القانوني لها أن الهروب كان سيحرمها من الأطفال للأبد. هدأت، وبدأت مفاوضات عقلانية حول تنظيم الحضانة والزيارات الصيفية لبلدها. (نجاح باهر)", choices: [] }
+            },
+            law_3: { 
+                start: { 
+                    text: "زوجة وافدة تظهر عليها كدمات. تخبرك أنها تريد التنازل عن دعوى النفقة لأن زوجها يبتزها: 'إما التنازل والسكوت على الضرب، أو ألغي كفالة إقامتك ويتم ترحيلك بدون أطفالك'.", 
+                    choices: [
+                        { text: "قبول التنازل لضمان بقائها مع أطفالها في البلد كأخف الضررين", next: "law3_accept" }, 
+                        { text: "تشجيعها على الطلاق الفوري ومواجهة الترحيل بشجاعة لإنقاذ نفسها", next: "law3_divorce" },
+                        { text: "التنسيق السري لنقلها لدار حماية معنّفات وتوكيل محامي لاستخراج إقامة مستقلة", next: "law3_safehouse" }
+                    ] 
+                }, 
+                law3_accept: { text: "عادت للضرب، وفي النهاية طلقها الزوج وسفرها قسراً بعد أن أخذ منها كل حقوقها. (فشل، خذلت الضحية)", choices: [] },
+                law3_divorce: { text: "تم ترحيلها وخسرت أطفالها للأبد وعاشت صدمة نفسية مدمرة في بلدها الأم. (فشل)", choices: [] },
+                law3_safehouse: { 
+                    text: "أصبحت في أمان بدار الإيواء. الزوج جن جنونه ورفع دعوى 'نشوز' وهروب من المنزل لإسقاط حقوقها المتبقية.",
+                    choices: [
+                        { text: "طلب تدخل عشائري للصلح كحل أخير للحفاظ على الأسرة", next: "law3_tribe" },
+                        { text: "تقديم التقارير الطبية للمحكمة لإثبات العنف الشديد وإسقاط دعوى النشوز فوراً", next: "law3_evidence" }
+                    ]
+                },
+                law3_tribe: { text: "الصلح العشائري أعادها للمنزل تحت التهديد المبطن، وعاد العنف أسوأ من قبل وبطرق لا تترك أثراً. (خطأ جسيم في قضايا العنف)", choices: [] },
+                law3_evidence: { text: "اقتنع القاضي بوجود العنف. تم إسقاط النشوز، حصلت على الطلاق للضرر، احتفظت بحضانة أطفالها، وتم تعديل إقامتها قانونياً كضحية عنف. (نجاح بطولي)", choices: [] }
+            }
+        };
+
+  /* ----- Annotation de compétences des scénarios d’origine -----
+     ANN[dossier][étape] = un lot de « tags » par choix, dans l’ordre des choix.
+     OUT[dossier][fin]   = qualité du résultat (0–100). Les textes ne sont pas modifiés. */
+  var ANN = {
+    edu_1: { start: ['ethics-- confidentiality- listening--', 'listening++ communication+ autonomy+', 'confidentiality-- listening- autonomy-'], edu1_icebreak: ['confidentiality-- assessment- planning-', 'listening++ confidentiality+ autonomy++ planning+ coordination+'] },
+    edu_2: { start: ['ethics- listening-- autonomy-', 'assessment+ planning+ listening-', 'assessment++ communication+ autonomy+'], edu2_art: ['planning- assessment-', 'planning++ coordination+ communication+'] },
+    edu_3: { start: ['planning- assessment- problemsolving-', 'listening-- ethics- assessment-', 'assessment++ coordination++ planning+'], edu3_therapy: ['autonomy-- planning-', 'planning++ autonomy+ communication+'] },
+    med_1: { start: ['planning-- coordination- assessment-', 'ethics-- planning-- assessment-', 'assessment++ coordination++ planning+'], med1_ngo: ['coordination+ planning++ problemsolving+', 'autonomy-- confidentiality- ethics-'] },
+    med_2: { start: ['ethics-- communication-- confidentiality-', 'ethics-- assessment-- coordination-', 'coordination++ planning+ assessment+'], med2_embassy: ['confidentiality-- ethics-- autonomy-', 'coordination++ planning++ autonomy+'] },
+    med_3: { start: ['communication-- autonomy-- ethics-', 'ethics-- autonomy-- communication-', 'confidentiality++ listening++ autonomy+'], med3_trust: ['ethics--- planning- coordination-', 'coordination++ planning++ problemsolving+'] },
+    law_1: { start: ['communication-- ethics- assessment-', 'ethics-- assessment- planning-', 'assessment+ ethics+ listening+'], law1_isolate: ['communication-- autonomy- listening-', 'assessment++ communication++ listening+'] },
+    law_2: { start: ['confidentiality-- ethics-- coordination-', 'assessment-- planning-- ethics-', 'assessment++ planning+ coordination+'], law2_block: ['ethics-- autonomy-- listening-', 'coordination++ communication++ listening+ autonomy+'] },
+    law_3: { start: ['ethics-- autonomy- listening-', 'autonomy-- planning- ethics-', 'confidentiality+ coordination++ planning+ ethics+'], law3_safehouse: ['ethics-- autonomy-- coordination-', 'assessment++ ethics++ coordination+'] }
+  };
+  var OUT = {
+    edu_1: { edu1_force: 5, edu1_parents: 15, edu1_admin: 35, edu1_trust: 100 },
+    edu_2: { edu2_punish: 10, edu2_language: 50, edu2_good: 75, edu2_excellent: 100 },
+    edu_3: { edu3_ignore: 5, edu3_bell: 35, edu3_excuse: 65, edu3_breathe: 100 },
+    med_1: { med1_stay: 25, med1_out: 5, med1_fund: 100, med1_search: 40 },
+    med_2: { med2_threat: 15, med2_transfer: 0, med2_social: 30, med2_evac: 100 },
+    med_3: { med3_threat: 0, med3_security: 15, med3_fraud: 0, med3_ngo: 100 },
+    law_1: { law1_yell: 20, law1_observe: 15, law1_direct: 30, law1_project: 100 },
+    law_2: { law2_tell_dad: 15, law2_talk: 10, law2_asylum: 20, law2_mediate: 100 },
+    law_3: { law3_accept: 10, law3_divorce: 15, law3_tribe: 5, law3_evidence: 100 }
+  };
+
+  var TRACKS = [
+    { id: 'ma', icon: 'pin' }, { id: 'edu', icon: 'school' }, { id: 'med', icon: 'medical' }, { id: 'law', icon: 'scale' }
+  ];
+
+  /* ---------- registre unifié des dossiers ---------- */
+  var CASES = SWS.content.career.map(function (c) { return { id: c.id, track: 'ma', diff: c.diff, char: c.char, inst: c.inst, title: c.title, loc: c.loc, sum: c.sum, nodes: c.nodes, legacy: false, who: c.who }; })
+    .concat(SWS.content.legacy.map(function (c) { return { id: c.id, track: c.track, diff: c.diff, char: c.char, title: c.title, loc: c.loc, sum: c.sum, legacy: true }; }));
+  var BYID = {}; CASES.forEach(function (c) { BYID[c.id] = c; });
+
+  function getNode(cs, key) {
+    if (!cs.legacy) {
+      var n = cs.nodes[key]; if (!n) return null;
+      return { text: SWS.L(n.text), choices: (n.choices || []).map(function (c) { return { text: SWS.L(c.text), next: c.next, tags: c.tags }; }), out: n.out };
+    }
+    var raw = LEGACY[cs.id] && LEGACY[cs.id][key]; if (!raw) return null;
+    var ann = (ANN[cs.id] || {})[key] || [];
+    return { text: raw.text, choices: (raw.choices || []).map(function (c, i) { return { text: c.text, next: c.next, tags: ann[i] || '' }; }), out: (OUT[cs.id] || {})[key] };
+  }
+  function netOf(tags) { return SWS.engine.parseTags(tags).reduce(function (a, o) { return a + o.w; }, 0); }
+  function tierOf(out) { return SWS.content.tier(out); }
+  function themeOf(cs) { return SWS.content.theme(cs.id); }
+  function sitBadge(th) { var s = th && SWS.art.situation(th); return s ? '<span class="case-sit">' + SWS.icon(s.icon) + esc(s.label) + '</span>' : ''; }
+  function exprFor(cs) { return cs.diff === 'easy' ? 'neutral' : cs.diff === 'medium' ? 'worried' : 'sad'; }
+
+  /* ---------- état ---------- */
+  var tab = SWS.storage.get('sws.career.tab') || 'ma';
+  if (!TRACKS.some(function (x) { return x.id === tab; })) tab = 'ma';
+  var run = null, lastRes = null;
+
+  /* ---------- en-tête : carte joueur ---------- */
+  function paintPlayer() {
+    var p = SWS.engine.profile(), r = SWS.engine.rankFor(p.xp), done = Object.keys(p.missions).filter(function (k) { return p.missions[k].best; }).length;
+    $('#pcard').innerHTML = SWS.chars.avatar(p.avatar, p.deco, 58) +
+      '<b>' + esc(p.name || t('prof.unnamed')) + '</b><span class="rank"><span class="rank-ico">' + (r.index + 1) + '</span>' + esc(t(r.key)) + '</span>' +
+      '<div class="xpbar"><i style="width:' + Math.round(r.progress * 100) + '%"></i></div>' +
+      '<small><span><b class="num">' + SWS.fmtNum(p.xp) + '</b> XP · <b class="num">' + done + '</b> ' + esc(t('cr.pc.missions')) + '</span><span>' + (r.next == null ? esc(t('mc.maxRank')) : esc(t('cr.pc.next', { n: r.toNext }))) + '</span></small>';
+  }
+
+  /* ---------- onglets + cartes ---------- */
+  function paintTabs() {
+    var p = SWS.engine.profile();
+    $('#tabs').innerHTML = TRACKS.map(function (tr) {
+      var list = CASES.filter(function (c) { return c.track === tr.id; }), done = list.filter(function (c) { return p.missions[c.id] && p.missions[c.id].best; }).length;
+      return '<button type="button" class="tab" role="tab" data-tab="' + tr.id + '" aria-selected="' + (tr.id === tab) + '" data-sfx="soft">' + SWS.icon(tr.icon) + '<span>' + esc(t('cr.track.' + tr.id)) + '</span><small class="num">' + done + '/' + list.length + '</small></button>';
+    }).join('');
+  }
+  function card(cs, idx) {
+    var p = SWS.engine.profile(), lock = SWS.engine.isUnlocked(cs.id), rec = p.missions[cs.id], best = rec && rec.best;
+    var tone = best ? (best.score >= 70 ? 'ok' : best.score >= 45 ? 'mid' : 'low') : '';
+    var lockTxt = lock.unlocked ? '' : t('cr.lockedAt', { r: t('rank.' + lock.rank) });
+    return '<button type="button" class="case' + (lock.unlocked ? '' : ' is-locked') + '" data-case="' + cs.id + '" data-sfx="none" aria-disabled="' + (!lock.unlocked) + '">' +
+      '<div class="case-fig"><span class="case-no">' + String(idx + 1).padStart(2, '0') + '</span>' + (cs.track === 'ma' ? '<span class="case-ma">' + esc(t('cr.ma')) + '</span>' : '') +
+        SWS.chars.portrait(cs.char, exprFor(cs), { frame: 'banner', pose: themeOf(cs) }) + sitBadge(themeOf(cs)) +
+        (lock.unlocked ? '' : '<div class="case-lock">' + SWS.icon('lock') + '<span>' + esc(lockTxt) + '</span></div>') + '</div>' +
+      '<div class="case-body"><span class="diff diff--' + cs.diff + '"><i></i><i></i><i></i>' + esc(t('cr.diff.' + cs.diff)) + '</span>' +
+        '<h3>' + esc(SWS.L(cs.title)) + '</h3><div class="case-loc">' + SWS.icon('pin') + esc(SWS.L(cs.loc)) + '</div><p>' + esc(SWS.L(cs.sum)) + '</p>' +
+        '<div class="case-foot"><div class="case-st">' + (best ? '<span>' + esc(t('cr.best')) + '</span><b class="' + tone + '">' + best.score + '%</b>' : '<span>' + esc(t('cr.new')) + '</span>') +
+          (rec && rec.attempts ? '<span>' + esc(t('cr.tries', { n: rec.attempts })) + '</span>' : '') + '</div>' +
+          '<span class="case-go">' + esc(t(best ? 'cr.replay' : 'cr.start')) + SWS.icon('arrow-right', 'i--flip') + '</span></div></div></button>';
+  }
+  function paintTrack() {
+    var list = CASES.filter(function (c) { return c.track === tab; }), rank = SWS.engine.rankFor(SWS.engine.profile().xp).index;
+    var h = '<div class="track-head"><p>' + esc(t('cr.track.' + tab + '.d')) + '</p>';
+    if (tab === 'ma') {
+      h += '<div><small class="sim-note" style="display:block;margin-bottom:8px">' + esc(t('cr.insts')) + '</small><div class="chips">' + SWS.data.INSTITUTIONS.map(function (i) {
+        return '<span class="chip' + (rank >= i.rank ? '' : ' is-locked') + '">' + SWS.icon(rank >= i.rank ? i.icon : 'lock') + esc(t('inst.' + i.id)) + '</span>'; }).join('') + '</div></div>';
+    }
+    h += '</div>' + (tab === 'ma' ? '<p class="disclaimer">' + esc(t('cr.disc')) + '</p>' : '') + '<div class="cases">' + list.map(card).join('') + '</div>';
+    $('#track').innerHTML = h;
+    $('#notAr').hidden = !(SWS.i18n.lang !== 'ar' && list.some(function (c) { return c.legacy; }));
+  }
+  function paintAll() { paintPlayer(); paintTabs(); paintTrack(); }
+
+  $('#tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (!b) return;
+    tab = b.getAttribute('data-tab'); SWS.storage.set('sws.career.tab', tab); paintTabs(); paintTrack();
+  });
+  $('#track').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-case]'); if (!b) return;
+    var id = b.getAttribute('data-case'), lock = SWS.engine.isUnlocked(id);
+    if (!lock.unlocked) {
+      SWS.sfx.bad();
+      SWS.ui.toast({ icon: 'lock', title: t('cr.lockedToast'), text: t('cr.lockedText', { n: SWS.fmtNum(lock.missing), r: t('rank.' + lock.rank) }) });
+      return;
+    }
+    startRun(id);
+  });
+
+  /* ---------- simulation ---------- */
+  var dlg = $('#sim'), body = $('#simBody');
+
+  /* ---------- scène : le joueur (à gauche) face au client (à droite) ---------- */
+  var stage = null, stageT = 0;
+  function client(cs) {
+    var c = SWS.chars.get(cs.char) || {};
+    return { name: cs.who && cs.who.n ? SWS.L(cs.who.n) : (c.id ? SWS.chars.name(c) : ''), role: cs.who && cs.who.r ? SWS.L(cs.who.r) : (c.id ? SWS.chars.role(c) : '') };
+  }
+  function baseMood(cs) { return cs.diff === 'easy' ? 'neutral' : cs.diff === 'medium' ? 'worried' : 'sad'; }
+  function meChar() { var a = SWS.engine.profile().avatar; return SWS.art.has(a) ? a : 'sw_f1'; }
+  function buildStage() {
+    var cs = run.cs, th = themeOf(cs), cl = client(cs), host = $('#simStage');
+    if (stage) stage.destroy(); clearTimeout(stageT);
+    stage = SWS.stage.create(host, { theme: th, frame: 'bust', cast: [
+      { key: 'me', id: meChar(), name: SWS.engine.profile().name || t('prof.unnamed'), role: t('cr.you') },
+      { key: 'cl', id: cs.char, name: cl.name, role: cl.role, mood: baseMood(cs), pose: th }
+    ] });
+    var s = th && SWS.art.situation(th), chip = $('#simSit');
+    chip.hidden = !s; if (s) chip.innerHTML = SWS.icon(s.icon) + '<span>' + esc(s.label) + '</span>';
+    stage.enterAll(260);
+  }
+  function retag() {
+    if (!stage || !run) return; var cl = client(run.cs), me = $('.st-actor[data-key=me] .st-tag', $('#simStage')), c = $('.st-actor[data-key=cl] .st-tag', $('#simStage'));
+    if (me) { me.querySelector('b').textContent = SWS.engine.profile().name || t('prof.unnamed'); var r = me.querySelector('small'); if (r) r.textContent = t('cr.you'); }
+    if (c) { c.querySelector('b').textContent = cl.name; var r2 = c.querySelector('small'); if (r2) r2.textContent = cl.role; }
+    var s = themeOf(run.cs) && SWS.art.situation(themeOf(run.cs)); if (s) $('#simSit').innerHTML = SWS.icon(s.icon) + '<span>' + esc(s.label) + '</span>';
+  }
+  /* le client parle (durée proportionnelle au texte) puis écoute ; `pre` : le joueur vient de s'exprimer (geste d'explication) */
+  function speakNode(text, pre, delay) {
+    if (!stage) return; clearTimeout(stageT); stage.rest();
+    function go() { stage.say('cl', null, { ms: SWS.anim.talkMs(text) }); }
+    if (pre) { stage.say('me', null, { state: 'explaining', ms: 1300 }); stageT = setTimeout(go, 1350); }
+    else stageT = setTimeout(go, delay || 0);
+  }
+  /* réaction du client à la qualité de la décision (somme des comportements notés) */
+  function moodAfter(cs, net) { return net >= 3 ? 'reassuring' : net <= -2 ? (cs.diff === 'easy' ? 'worried' : 'sad') : baseMood(cs); }
+
+  function startRun(id) {
+    var cs = BYID[id]; if (!cs) return;
+    run = { cs: cs, key: 'start', obs: [], trail: [], n: 1, done: false, runId: 'cr_' + id + '_' + Date.now().toString(36) };
+    lastRes = null;
+    if (!dlg.open) dlg.showModal();
+    SWS.sfx.open();
+    buildStage();
+    renderNode();
+  }
+  function setHead(expr) {
+    var cs = run.cs, trk = t('cr.track.' + cs.track);
+    $('#simAv').innerHTML = SWS.chars.portrait(cs.char, expr, { frame: 'face', pose: themeOf(cs) });
+    $('#simEyebrow').textContent = trk + ' · ' + SWS.L(cs.loc);
+    $('#simTitle').textContent = SWS.L(cs.title);
+    $('#simStep').textContent = run.done ? t('cr.stepEnd') : t('cr.step', { n: run.n });
+  }
+  function renderNode(silent, pre) {
+    var cs = run.cs, n = getNode(cs, run.key); if (!n) return;
+    var terminal = !n.choices.length;
+    if (terminal) { renderEnd(n, silent); return; }
+    setHead(run.n === 1 ? exprFor(cs) : 'neutral');
+    var h = '';
+    if (run.n === 1) {
+      var over = {}; if (cs.who) for (var k in cs.who) over[k] = cs.who[k]; over.pose = themeOf(cs);
+      h += SWS.chars.introCard(cs.char, exprFor(cs), over);
+      if (cs.legacy && SWS.i18n.lang !== 'ar') h += '<p class="sim-note">' + esc(t('cr.legacyNote')) + '</p>';
+    }
+    h += '<div class="sim-text">' + esc(n.text) + '</div><div class="choices">' +
+      n.choices.map(function (c, i) { return '<button type="button" class="choice" data-i="' + i + '" data-sfx="soft"><span class="n">' + (i + 1) + '</span><span>' + esc(c.text) + '</span></button>'; }).join('') + '</div>';
+    body.innerHTML = h; body.scrollTop = 0;
+    if (!silent) speakNode(n.text, pre, run.n === 1 ? 1500 : 0);
+  }
+  function choose(i) {
+    if (!run || run.done) return;
+    var n = getNode(run.cs, run.key), c = n && n.choices[i]; if (!c) return;
+    run.obs = run.obs.concat(SWS.engine.parseTags(c.tags));
+    run.trail.push({ text: c.text, net: netOf(c.tags) });
+    run.key = c.next; run.n++;
+    if (stage) stage.mood('cl', moodAfter(run.cs, netOf(c.tags)));
+    renderNode(false, true);
+  }
+  function renderEnd(n, silent) {
+    var cs = run.cs, out = typeof n.out === 'number' ? n.out : 50, tier = tierOf(out), good = tier === 'excellent' || tier === 'good';
+    run.done = true; run.out = out;
+    if (stage && !silent) {
+      clearTimeout(stageT); stage.rest();
+      stage.mood('cl', good ? 'happy' : tier === 'partial' ? 'neutral' : 'sad');
+      stage.react('cl', good ? 'happy' : tier === 'fail' ? 'sad' : 'idle');
+      stage.react('me', good ? 'happy' : tier === 'fail' ? 'worried' : 'idle');
+    }
+    setHead(tier === 'excellent' || tier === 'good' ? 'happy' : tier === 'partial' ? 'neutral' : 'sad');
+    (tier === 'excellent' || tier === 'good') ? SWS.sfx.good() : tier === 'fail' ? SWS.sfx.bad() : SWS.sfx.soft();
+    if (!run.res) { run.res = SWS.engine.completeMission({ id: cs.id, kind: 'career', obs: run.obs, outcome: out, runId: run.runId }); paintAll(); }
+    lastRes = run.res;
+    var h = '<div class="sim-end"><span class="tier tier--' + tier + '">' + SWS.icon(tier === 'fail' ? 'alert' : 'check') + esc(t('cr.tier.' + tier)) + '</span>' +
+      '<div class="sim-text">' + esc(n.text) + '</div>' +
+      '<div class="out-meter"><span>' + esc(t('cr.outcome')) + '</span><div class="bar"><i style="width:' + out + '%;--c:' + (out >= 70 ? 'var(--ok)' : out >= 35 ? 'var(--gold)' : 'var(--bad)') + '"></i></div><b>' + out + '/100</b></div>' +
+      '<div class="trail"><h4>' + esc(t('cr.trail')) + '</h4><ol>' + run.trail.map(function (s) {
+        var v = s.net >= 3 ? 'good' : s.net <= -2 ? 'poor' : 'mixed';
+        return '<li><span>' + esc(s.text) + '</span><span class="v ' + v + '">' + esc(t('cr.v.' + v)) + '</span></li>'; }).join('') + '</ol></div>' +
+      '<div class="sim-actions"><button type="button" class="btn btn--primary" id="btnReport" data-sfx="open">' + SWS.icon('clipboard') + '<span>' + esc(t('cr.report')) + '</span></button>' +
+      '<button type="button" class="btn btn--ghost" id="btnRetry">' + SWS.icon('rotate') + '<span>' + esc(t('cr.retry')) + '</span></button>' +
+      '<button type="button" class="btn btn--ghost" id="btnBack">' + esc(t('cr.back')) + '</button></div></div>';
+    body.innerHTML = h; body.scrollTop = 0;
+    var btn = $('#btnReport'); if (btn) btn.focus({ preventScroll: true });
+  }
+  function showReport() {
+    if (!lastRes) return;
+    var cs = run.cs;
+    SWS.ui.missionComplete(lastRes, {
+      title: SWS.L(cs.title), subtitle: t('cr.mc.sub', { t: t('cr.tier.' + tierOf(run.out)) }),
+      buttons: [{ label: t('cr.retry'), onClick: function () { startRun(cs.id); } }, { label: t('cr.back'), primary: true, onClick: closeSim }]
+    });
+  }
+  function closeSim() { if (dlg.open) dlg.close(); }
+  dlg.addEventListener('close', function () { clearTimeout(stageT); if (stage) { stage.destroy(); stage = null; } });
+
+  body.addEventListener('click', function (e) {
+    var c = e.target.closest('.choice'); if (c) { choose(+c.getAttribute('data-i')); return; }
+    if (e.target.closest('#btnReport')) showReport();
+    else if (e.target.closest('#btnRetry')) startRun(run.cs.id);
+    else if (e.target.closest('#btnBack')) closeSim();
+  });
+  $('#simClose').addEventListener('click', closeSim);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) closeSim(); });
+  dlg.addEventListener('close', function () { paintAll(); });
+  addEventListener('keydown', function (e) {
+    if (!dlg.open || !run || run.done || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog.mc-dlg[open]')) return;
+    var n = parseInt(e.key, 10); if (n >= 1 && n <= 9) { var b = $$('.choice')[n - 1]; if (b) b.click(); }
+  });
+
+  /* ---------- langue / profil ---------- */
+  SWS.i18n.onChange(function () { paintAll(); if (dlg.open && run) { if (run.done) { var n = getNode(run.cs, run.key); renderEnd(n, true); } else renderNode(true); retag(); } });
+  SWS.on('profile', paintAll);
+  paintAll();
+})();
+</script>
+</body>
+</html>

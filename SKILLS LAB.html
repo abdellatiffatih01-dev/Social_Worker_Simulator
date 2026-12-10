@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0808"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@300;400;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/sws.css"><script src="assets/js/sws-boot.js"></script>
+<title data-i18n="lab.title">محاكي المساعد الاجتماعي — مختبر المهارات</title>
+<style>
+/* =================== MISE EN PAGE =================== */
+.lb-lead{max-width:70ch}
+.lb-note{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;margin-bottom:22px;border:1px solid var(--line-2);border-inline-start:3px solid var(--gold);background:var(--ink-2);font-size:13px;line-height:1.85;color:var(--paper-2)}
+.lb-note .i{flex:none;margin-top:4px;color:var(--gold);font-size:17px}
+.lb-tabs{display:flex;margin-bottom:26px;border:1px solid var(--line-2);background:var(--ink-2);overflow-x:auto;scrollbar-width:none}
+.lb-tabs::-webkit-scrollbar{display:none}
+.lb-tab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;font-size:13px;font-weight:700;color:var(--muted);border-inline-end:1px solid var(--line);white-space:nowrap;transition:color .25s,background .25s}
+html[lang=ar] .lb-tab{font-size:14.5px}
+.lb-tab:last-child{border-inline-end:0}
+.lb-tab:hover{color:var(--paper);background:var(--hover)}
+.lb-tab[aria-selected=true]{color:var(--paper);background:var(--hover);box-shadow:inset 0 -2px 0 var(--red)}
+.lb-h{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line-2)}
+.lb-h h2{font-size:22px;font-weight:800;line-height:1.3}
+.lb-h small{font-size:12.5px;color:var(--muted);font-weight:600}
+
+/* =================== CHOIX DU PERSONNAGE =================== */
+.lb-pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.lb-pcard{display:flex;flex-direction:column;text-align:start;background:var(--ink-2);border:1px solid var(--line-2);overflow:hidden;transition:transform .35s var(--ease),border-color .25s}
+.lb-pcard:hover,.lb-pcard:focus-visible{transform:translateY(-4px);border-color:var(--gold)}
+.lb-pfig{position:relative;height:240px;background:radial-gradient(120% 80% at 50% 0%,var(--ink-5),var(--ink-3) 72%);overflow:hidden}
+.lb-pfig .live{position:absolute;inset:0}
+.lb-pfig .cimg{background:transparent!important}
+.lb-pfig::after{content:"";position:absolute;inset:auto 0 0 0;height:70px;background:linear-gradient(to top,var(--ink-2),transparent);pointer-events:none}
+.lb-pvr{position:absolute;z-index:3;inset-block-start:10px;inset-inline-start:10px;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#fff;background:rgba(142,15,21,.92);border-radius:12px}
+.lb-pvr--off{background:rgba(60,52,50,.9);color:var(--paper-2)}
+.lb-pbody{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px;flex:1}
+.lb-pbody b{font-size:19px;font-weight:800;line-height:1.3}
+.lb-pbody .r{font-size:12.5px;color:var(--gold);font-weight:700}
+.lb-pbody p{font-size:13px;line-height:1.85;color:var(--paper-2)}
+.lb-pbody .go{margin-top:auto;padding-top:8px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--paper)}
+
+/* =================== SÉANCE =================== */
+.lb-run{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);gap:18px;align-items:start}
+@media (max-width:1100px){.lb-run{grid-template-columns:minmax(0,1fr)}}
+.lb-stagecol,.lb-sidecol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lb-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lb-who{display:flex;flex-direction:column;line-height:1.35;margin-inline-end:auto}
+.lb-who b{font-size:17px;font-weight:800}
+.lb-who small{font-size:12px;color:var(--muted)}
+.lb-stage{position:relative;aspect-ratio:16/10;min-height:340px;overflow:hidden;background:var(--ink-3);border:1px solid var(--line-2);isolation:isolate}
+.lb-s2d,.lb-svr{position:absolute;inset:0}
+.lb-bg{position:absolute;inset:-3%;z-index:-2;background:url('assets/vr/office.jpg') 84% 62%/230% auto no-repeat;filter:blur(2.5px) brightness(.78) saturate(.95)}
+.lb-shade{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 38%,rgba(8,6,6,0),rgba(8,6,6,.62) 85%),linear-gradient(0deg,rgba(8,6,6,.9),transparent 48%)}
+.lb-fig{position:absolute;inset-block:3% 0;inset-inline:0;margin-inline:auto;width:min(46%,330px)}
+.lb-fig .cimg{background:transparent!important}
+.lb-fig .cimg::after{display:none}
+.lb-bubble{position:absolute;inset-inline:5%;inset-block-end:4%;margin:0 auto;max-width:640px;padding:18px 24px 16px;background:rgba(10,8,8,.84);border:1px solid var(--line-2);border-inline-start:3px solid var(--red);backdrop-filter:blur(6px);color:var(--paper)}
+.lb-bubble p{font-size:clamp(15px,1.35vw,19px);font-weight:600;line-height:1.95;min-height:2.2em}
+.lb-bubble p span{display:inline-block;opacity:0;transform:translateY(5px);animation:lbwd .45s var(--ease) forwards;animation-delay:calc(var(--i)*55ms)}
+@keyframes lbwd{to{opacity:1;transform:none}}
+.lb-bubble small{display:block;margin-top:8px;font-size:11px;color:var(--muted)}
+.lb-svr .lb-vrslot{position:absolute;inset:0}
+.lb-vrhost{position:absolute;inset:0;background:#0b0808}
+.lb-vrhost.is-cb{background:#000}
+.lb-vrtools{position:absolute;z-index:4;inset-block-end:10px;inset-inline-end:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lb-vrtools .icon-btn,.lb-vrexit,.lb-vrmic2{background:rgba(10,8,8,.72);border:1px solid var(--line-2);color:var(--paper);backdrop-filter:blur(4px)}
+.lb-vrtools .icon-btn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.lb-vrtools .icon-btn[disabled]{opacity:.35;cursor:not-allowed}
+.lb-vrchip{position:absolute;z-index:4;inset-block-start:10px;inset-inline-start:10px;display:inline-flex;gap:8px;align-items:center;padding:5px 12px;font-size:12px;font-weight:700;background:rgba(10,8,8,.72);border:1px solid var(--line-2);color:var(--paper-2);pointer-events:none}
+.lb-vrchip .i{color:var(--gold)}
+.lb-vrexit,.lb-vrmic2{display:none;position:absolute;z-index:6;inset-block-start:10px;left:50%;transform:translateX(-50%);padding:8px 16px;font-weight:800;font-size:13px}
+.lb-vrmic2{inset-block-start:auto;inset-block-end:12px}
+.is-cb~.lb-vrexit,.is-cb~.lb-vrmic2{display:inline-flex;align-items:center;gap:8px}
+.is-cb~.lb-vrtools,.is-cb~.lb-vrchip{display:none}
+.lb-vrhelp{animation:lbHelp 7s forwards;position:absolute;z-index:3;inset-inline:0;inset-block-start:0;padding:8px 14px 18px;font-size:11.5px;color:var(--paper-2);text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+
+/* jauge de confiance */
+.lb-meter{display:grid;grid-template-columns:1fr auto;gap:8px 18px;align-items:center;padding:14px 18px;background:var(--ink-2);border:1px solid var(--line-2)}
+.lb-mt{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;font-weight:700}
+.lb-mt b{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:.05em;direction:ltr}
+.lb-track{position:relative;height:10px;background:var(--ink-5);border-radius:5px;grid-column:1/-1}
+.lb-fill{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:5px;background:var(--bad);transition:width .7s var(--ease),background .4s}
+.lb-mark{position:absolute;inset-block:-4px;width:2px;background:var(--paper-2);opacity:.65}
+.lb-lay{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);font-weight:600;grid-column:1/-1;flex-wrap:wrap}
+.lb-dot{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1px solid var(--line-2);border-radius:12px;transition:all .4s}
+.lb-dot.on{border-color:var(--gold);color:var(--gold);background:rgba(209,170,115,.12)}
+
+/* dossier + dialogue */
+.lb-case{background:var(--ink-2);border:1px solid var(--line-2)}
+.lb-case summary{display:flex;align-items:center;gap:10px;padding:13px 18px;font-size:14px;font-weight:800;cursor:pointer;list-style:none}
+.lb-case summary::-webkit-details-marker{display:none}
+.lb-case summary .i{color:var(--gold)}
+.lb-case>div{padding:0 18px 16px;font-size:13px;line-height:1.9;color:var(--paper-2)}
+.lb-case h5{margin-top:10px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+html[lang=ar] .lb-case h5{font-size:13px;letter-spacing:0}
+.lb-chat{display:flex;flex-direction:column;gap:10px;height:clamp(300px,42vh,460px);overflow-y:auto;padding:14px;background:var(--ink-2);border:1px solid var(--line-2)}
+.lb-msg{max-width:92%;padding:10px 14px;font-size:14px;line-height:1.85;border:1px solid var(--line-2);animation:lbin .35s var(--ease)}
+@keyframes lbin{from{opacity:0;transform:translateY(6px)}}
+.lb-msg--sw{align-self:flex-end;background:var(--paper);color:var(--ink-1);border-color:var(--paper)}
+.lb-msg--ben{align-self:flex-start;background:var(--ink-3)}
+.lb-msg small.who{display:block;margin-bottom:2px;font-size:11px;font-weight:800;opacity:.65}
+.lb-msg em{font-style:normal;color:var(--gold)}
+.lb-msg--sw em{color:#7a5a21}
+.lb-msg.is-silence{font-style:italic;opacity:.85}
+.lb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lb-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;font-size:11.5px;font-weight:700;border-radius:11px;border:1px solid currentColor}
+.lb-chip.good{color:#17703a;background:rgba(95,191,146,.16)}
+.lb-chip.bad{color:#c0262d;background:rgba(236,74,80,.13)}
+.lb-chip.neutral{color:#5b5b5b;background:rgba(120,120,120,.12)}
+.lb-chip.delta{border-style:dashed}
+.lb-sys{align-self:center;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;font-size:12.5px;font-weight:800;color:var(--gold);border:1px dashed var(--gold);border-radius:14px}
+.lb-deb{background:var(--ink-3);border:1px solid var(--gold);padding:14px 16px;font-size:13px;line-height:1.85}
+.lb-deb h4{font-size:15px;font-weight:800;margin-bottom:6px;color:var(--gold)}
+.lb-deb .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.lb-deb .chips .lb-chip.good{color:var(--ok)}.lb-deb .chips .lb-chip.bad{color:var(--bad)}.lb-deb .chips .lb-chip.neutral{color:var(--muted)}
+.lb-deb .missed{margin-top:6px;padding:8px 12px;border-inline-start:3px solid var(--faint);color:var(--muted);font-size:12.5px}
+.lb-sugs{background:var(--ink-2);border:1px solid var(--line-2)}
+.lb-sugs summary{padding:11px 16px;font-size:13px;font-weight:800;cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+.lb-sugs summary::-webkit-details-marker{display:none}
+.lb-sugs summary .i{color:var(--gold)}
+.lb-sugs ul{display:flex;flex-direction:column;gap:6px;padding:0 14px 14px}
+.lb-sug{width:100%;text-align:start;padding:9px 12px;font-size:12.5px;line-height:1.75;background:var(--ink-3);border:1px solid var(--line);transition:border-color .2s,background .2s}
+.lb-sug:hover{border-color:var(--gold);background:var(--ink-4)}
+.lb-sug b{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:800}
+html[lang=ar] .lb-sug b{font-size:11.5px;letter-spacing:0}
+.lb-input{display:flex;flex-direction:column;gap:8px}
+.lb-input textarea{width:100%;min-height:74px;resize:vertical;padding:12px 14px;font-size:14px;line-height:1.8;background:var(--ink-2);border:1px solid var(--line-3);color:var(--paper)}
+.lb-input textarea:focus{outline:0;border-color:var(--gold)}
+.lb-btns{display:flex;flex-wrap:wrap;gap:8px}
+.lb-btns .btn{flex:1 1 auto;justify-content:center}
+.lb-btns .is-rec{background:var(--red);border-color:var(--red);color:#fff}
+
+/* =================== AUTRES ONGLETS =================== */
+.lb-tour{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px;align-items:start}
+@media (max-width:1000px){.lb-tour{grid-template-columns:minmax(0,1fr)}.lb-stage{min-width:0;max-width:100%}}
+.lb-cast{display:flex;flex-direction:column;gap:8px}
+.lb-cbtn{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;text-align:start;background:var(--ink-2);border:1px solid var(--line-2);transition:border-color .25s,background .25s}
+.lb-cbtn:hover,.lb-cbtn[aria-pressed=true]{border-color:var(--gold);background:var(--ink-3)}
+.lb-cbtn .av{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--ink-4);flex:none}
+.lb-cbtn b{display:block;font-size:15px;font-weight:800}
+.lb-cbtn small{display:block;font-size:12px;color:var(--gold);font-weight:700}
+.lb-techs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.lb-tech{display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:var(--ink-2);border:1px solid var(--line-2)}
+.lb-tech .n{font-family:var(--f-display);font-size:34px;line-height:1;color:var(--gold);letter-spacing:.05em}
+.lb-tech h3{font-size:17px;font-weight:800;line-height:1.4}
+.lb-tech p{font-size:13px;line-height:1.85;color:var(--paper-2)}
+.lb-ex{padding:9px 12px;font-size:12.5px;line-height:1.75;border-inline-start:3px solid var(--c);background:var(--ink-3)}
+.lb-ex b{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:800}
+html[lang=ar] .lb-ex b{font-size:12px;letter-spacing:0}
+.lb-ex.do{--c:var(--ok)}.lb-ex.dont{--c:var(--bad)}
+.lb-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.lb-mi{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;background:var(--ink-2);border:1px solid var(--line);border-inline-start:3px solid var(--c)}
+.lb-mi .n{font-family:var(--f-display);font-size:24px;line-height:1.1;color:var(--muted);min-width:28px;letter-spacing:.04em}
+.lb-mi b{display:block;font-size:14px;font-weight:700;line-height:1.5}
+.lb-mi small{display:block;margin-top:3px;font-size:11.5px;font-weight:800;color:var(--c)}
+.lb-mi.ready{--c:var(--ok)}.lb-mi.part{--c:var(--warn)}.lb-mi.plan{--c:var(--faint)}
+.lb-legend{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:16px;font-size:13px;font-weight:700;color:var(--paper-2)}
+.lb-legend span{display:inline-flex;align-items:center;gap:8px}
+.lb-legend i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+@keyframes lbHelp{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+/* =================== VISITE À DOMICILE =================== */
+.vs-prog{display:flex;margin:0 0 16px;padding:0;list-style:none;border:1px solid var(--line-2);background:var(--ink-2);overflow-x:auto;scrollbar-width:none}
+.vs-prog::-webkit-scrollbar{display:none}
+.vs-prog li{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;font-size:13px;font-weight:700;color:var(--muted);border-inline-end:1px solid var(--line);white-space:nowrap}
+.vs-prog li:last-child{border-inline-end:0}
+.vs-prog li b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-size:11px}
+.vs-prog li.on{color:var(--paper);background:var(--hover);box-shadow:inset 0 -2px 0 var(--red)}
+.vs-prog li.done{color:var(--ok)}
+.vs-run{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);gap:18px;align-items:start}
+@media (max-width:1100px){.vs-run{grid-template-columns:minmax(0,1fr)}}
+.vs-room{position:absolute;inset:0;transition:filter .5s}
+.vs-room svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vs-room.is-dim{filter:blur(2.5px) brightness(.55)}
+.vs-mk{position:absolute;transform:translate(-50%,-50%);display:none;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(10,8,8,.88);border:2px solid var(--gold);color:var(--paper);font-weight:800;font-size:13px;box-shadow:0 0 0 0 rgba(209,170,115,.5);animation:vsPulse 2.2s infinite}
+.vs-stage.is-obs .vs-mk{display:grid}
+.vs-mk.obj{border-color:var(--ok);animation:none}.vs-mk.sub{border-color:var(--bad);animation:none}
+@keyframes vsPulse{70%{box-shadow:0 0 0 12px rgba(209,170,115,0)}100%{box-shadow:0 0 0 0 rgba(209,170,115,0)}}
+.vs-stage .lb-fig{z-index:1}
+.vs-stage .lb-bubble{z-index:2;inset-inline:3%;max-width:none}
+.vs-card{display:flex;flex-direction:column;gap:14px;padding:18px 20px;background:var(--ink-2);border:1px solid var(--line-2)}
+.vs-card h3{font-size:17px;font-weight:800;line-height:1.7}
+.vs-cnt{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--gold)}
+html[lang=ar] .vs-cnt{letter-spacing:0;font-size:13px}
+.vs-opts{display:flex;flex-direction:column;gap:8px}
+.vs-opt{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;font-size:13.5px;line-height:1.8;background:var(--ink-3);border:1px solid var(--line);cursor:pointer;transition:border-color .2s,background .2s}
+.vs-opt:hover{border-color:var(--gold)}
+.vs-opt input{flex:none;margin-top:6px;accent-color:var(--gold)}
+.vs-opt:has(input:checked){border-color:var(--gold);background:var(--ink-4)}
+.vs-opt--skip{opacity:.8;font-size:12.5px}
+.vs-ch{width:100%;text-align:start;padding:11px 14px;font-size:13.5px;line-height:1.8;background:var(--ink-3);border:1px solid var(--line);color:var(--paper);transition:border-color .2s,background .2s}
+.vs-ch:hover:not([disabled]){border-color:var(--gold);background:var(--ink-4)}
+.vs-ch.picked{border-color:var(--gold);background:var(--ink-4)}
+.vs-ch[disabled]:not(.picked){opacity:.4}
+.vs-ob{margin:0;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--ink-3);border:1px solid var(--line);min-width:0}
+.vs-ob.hl{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.vs-ob legend{display:flex;gap:10px;align-items:center;padding:0 6px;font-size:13.5px;font-weight:800;line-height:1.6}
+.vs-n{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#1a1408;font-size:12px;font-weight:800}
+.vs-hint{font-size:12.5px;line-height:1.8;color:var(--muted)}
+.vs-hint b{color:var(--paper-2)}
+.vs-rev{font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vs-list{display:flex;flex-direction:column;gap:6px}
+.vs-li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:9px 12px;font-size:13px;line-height:1.75;background:var(--ink-3);border:1px solid var(--line);border-inline-start:3px solid var(--c,var(--faint))}
+.vs-li small{display:block;margin-top:2px;font-size:12px;color:var(--muted);font-weight:600}
+.vs-li.good{--c:var(--ok)}.vs-li.bad{--c:var(--bad)}.vs-li.warnl{--c:var(--warn)}
+.vs-li .mk{font-weight:800;color:var(--c,var(--muted))}
+.vs-intro{display:grid;grid-template-columns:minmax(240px,.7fr) minmax(0,1.3fr);gap:18px;align-items:stretch}
+@media (max-width:900px){.vs-intro{grid-template-columns:minmax(0,1fr)}}
+.vs-introfig{position:relative;min-height:320px;background:radial-gradient(120% 80% at 50% 0%,var(--ink-5),var(--ink-3) 72%);border:1px solid var(--line-2);overflow:hidden}
+.vs-introfig .cimg{background:transparent!important}
+.vs-h5{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+html[lang=ar] .vs-h5{font-size:13px;letter-spacing:0}
+.vs-p{font-size:14px;line-height:1.95;color:var(--paper-2)}
+.vs-end{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.85fr);gap:18px;align-items:start}
+@media (max-width:1000px){.vs-end{grid-template-columns:minmax(0,1fr)}}
+.vs-endl,.vs-endr{display:flex;flex-direction:column;gap:12px;min-width:0}
+.vs-quote{margin:0;padding:16px 20px;background:var(--ink-3);border:1px solid var(--line-2);border-inline-start:3px solid var(--red);font-size:15px;line-height:1.9}
+.vs-quote b{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.vs-score{display:flex;align-items:baseline;gap:10px}
+.vs-score span{font-size:13px;font-weight:800;color:var(--muted)}
+.vs-score b{font-family:var(--f-display);font-weight:400;font-size:64px;line-height:1;letter-spacing:.04em;direction:ltr}
+.vs-score small{font-size:14px;color:var(--muted)}
+.vs-bar{display:grid;grid-template-columns:minmax(110px,160px) 1fr 34px;gap:12px;align-items:center;font-size:12.5px;font-weight:700}
+.vs-bar .lb-track{grid-column:auto}
+.vs-bar b{text-align:end;direction:ltr}
+.vs-h4{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:15px;font-weight:800}
+.vs-h4 .i{color:var(--gold)}
+.vs-btns{display:flex;gap:8px;flex-wrap:wrap}
+.vs-draft{padding:16px 18px;background:var(--ink-2);border:1px solid var(--line-2);font-size:13px;line-height:1.9}
+.vs-draft h5{margin-top:10px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+html[lang=ar] .vs-draft h5{font-size:13px;letter-spacing:0}
+.vs-draft p{color:var(--paper-2)}
+</style>
+</head>
+<body>
+<script src="assets/js/sws-icons.js"></script><div class="curtain"></div>
+<header class="nav is-solid"><a class="brand" href="index.html" data-nav aria-label="Social Worker Simulator"><svg class="i mark" aria-hidden="true"><use href="#i-logo"/></svg><div><b>SOCIAL WORKER</b><span>SIMULATOR</span></div></a><div class="nav-right"><nav class="links" data-i18n-attr="aria-label:nav.modes"><a href="index.html" data-nav data-i18n="nav.home"></a><a href="TRAINING MODE.html" data-nav data-i18n="nav.training"></a><a href="CAREER MODE.html" data-nav data-i18n="nav.career"></a><a href="MULTIPLAYER MODE.html" data-nav data-i18n="nav.multi"></a><a href="SKILLS LAB.html" data-nav class="is-active" aria-current="page" data-i18n="nav.lab"></a><a href="TOOLS STUDIO.html" data-nav data-i18n="nav.tools"></a><a href="PROFILE.html" data-nav data-i18n="nav.profile"></a></nav><div class="ctl"><div class="seg" role="group" aria-label="Language"><button type="button" class="ar" data-lang="ar" aria-pressed="false" data-sfx="none">ع</button><button type="button" data-lang="fr" aria-pressed="false" data-sfx="none">FR</button><button type="button" data-lang="en" aria-pressed="false" data-sfx="none">EN</button></div><button type="button" class="icon-btn theme-btn" data-theme-btn data-sfx="soft"><svg class="i t-auto" aria-hidden="true"><use href="#i-auto"/></svg><svg class="i t-light" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i t-dark" aria-hidden="true"><use href="#i-moon"/></svg></button><button type="button" class="icon-btn theme-btn" data-open-settings data-sfx="none" data-i18n-attr="aria-label:nav.settings;title:nav.settings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button><a class="pchip" href="PROFILE.html" data-nav data-profile-chip></a><button class="vinyl vinyl--sm" data-vinyl aria-pressed="false" aria-label="Play / pause music" title="Through the open window" data-sfx="none"><span class="vinyl-plinth"></span><span class="vinyl-disc"><span class="vinyl-label"></span></span><span class="vinyl-arm"><span class="vinyl-rod"></span><span class="vinyl-head"></span></span><span class="vinyl-caption">Through the open window</span></button></div></div></header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow" data-i18n="lab.eyebrow">وضع جديد · 01</p>
+      <h1 style="margin-top:16px"><span>Skills</span> <span class="red">Lab</span></h1>
+      <p class="lead lb-lead" data-i18n="lab.lead"></p>
+    </div>
+  </div>
+
+  <div class="lb-tabs" role="tablist" id="lbTabs">
+    <button class="lb-tab" role="tab" data-tab="iv" aria-selected="true" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg> <span data-i18n="lab.tab.iv"></span></button>
+    <button class="lb-tab" role="tab" data-tab="visit" aria-selected="false" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg> <span data-i18n="lab.tab.visit"></span></button>
+    <button class="lb-tab" role="tab" data-tab="tour" aria-selected="false" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg> <span data-i18n="lab.tab.tour"></span></button>
+    <button class="lb-tab" role="tab" data-tab="tech" aria-selected="false" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-ear"/></svg> <span data-i18n="lab.tab.tech"></span></button>
+    <button class="lb-tab" role="tab" data-tab="map" aria-selected="false" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg> <span data-i18n="lab.tab.map"></span></button>
+  </div>
+
+  <!-- =================== ENTRETIEN LIBRE =================== -->
+  <section class="lb-panel" id="tab-iv" role="tabpanel">
+    <div id="ivPick">
+      <div class="lb-note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="lab.honest"></span></div>
+      <div class="lb-h"><h2 data-i18n="lab.pick.h"></h2><small data-i18n="lab.pick.s"></small></div>
+      <div class="lb-pers" id="lbPers"></div>
+    </div>
+
+    <div class="lb-run" id="ivRun" hidden>
+      <div class="lb-stagecol">
+        <div class="lb-bar">
+          <div class="lb-who"><b id="lbName"></b><small id="lbRole"></small></div>
+          <div class="seg" role="group" id="lbView" data-i18n-attr="aria-label:lab.view">
+            <button type="button" data-view="2d" aria-pressed="true" data-sfx="soft" data-i18n="lab.view2d"></button>
+            <button type="button" data-view="vr" aria-pressed="false" data-sfx="soft" data-i18n="lab.viewvr"></button>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="lbBack" data-sfx="soft"><svg class="i i--flip" aria-hidden="true"><use href="#i-arrow-right"/></svg> <span data-i18n="lab.back"></span></button>
+        </div>
+
+        <div class="lb-stage on-dark" id="lbStage">
+          <div class="lb-s2d" id="s2d">
+            <div class="lb-bg"></div><div class="lb-shade"></div>
+            <div class="lb-fig" id="lbFig"></div>
+            <blockquote class="lb-bubble" id="lbBubble" aria-live="polite"><p id="lbBubbleP"></p><small id="lbBubbleWho"></small></blockquote>
+          </div>
+          <div class="lb-svr" id="svr" hidden>
+            <div class="lb-vrslot" id="svrSlot"></div>
+          </div>
+        </div>
+
+        <div class="lb-meter" aria-live="polite">
+          <div class="lb-mt"><span data-i18n="lab.trust"></span><span><span id="lbLevel" class="sw-muted" style="font-size:12px;margin-inline-end:10px"></span><b id="lbTrustVal">0</b></span></div>
+          <div class="lb-mt" style="justify-content:flex-end;font-weight:600;font-size:12px;color:var(--muted)"><span id="lbTurns"></span></div>
+          <div class="lb-track" id="lbTrack"><i class="lb-fill" id="lbFill"></i></div>
+          <div class="lb-lay" id="lbLay"></div>
+        </div>
+      </div>
+
+      <div class="lb-sidecol">
+        <details class="lb-case" open>
+          <summary><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg> <span data-i18n="lab.case"></span></summary>
+          <div id="lbCase"></div>
+        </details>
+        <div class="lb-chat" id="lbChat" aria-live="polite"></div>
+        <details class="lb-sugs">
+          <summary><svg class="i" aria-hidden="true"><use href="#i-wand"/></svg> <span data-i18n="lab.sg.h"></span></summary>
+          <ul id="lbSugs"></ul>
+        </details>
+        <form class="lb-input" id="lbForm" autocomplete="off">
+          <textarea id="lbText" rows="3" data-i18n-attr="placeholder:lab.ph" maxlength="400"></textarea>
+          <div class="lb-btns">
+            <button class="btn btn--primary" type="submit" id="lbSend" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-broadcast"/></svg> <span data-i18n="lab.send"></span></button>
+            <button class="btn btn--ghost" type="button" id="lbMic" data-sfx="soft" hidden><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg> <span data-i18n="lab.mic"></span></button>
+            <button class="btn btn--ghost" type="button" id="lbSilence" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> <span data-i18n="lab.silence"></span></button>
+            <button class="btn btn--ghost" type="button" id="lbEnd" data-sfx="open" disabled><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg> <span data-i18n="lab.end"></span></button>
+          </div>
+          <p class="lb-lead sw-muted" id="lbEndHint" style="font-size:12px"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== VISITE À DOMICILE =================== -->
+  <section class="lb-panel" id="tab-visit" role="tabpanel" hidden>
+    <div id="vsRoot"></div>
+  </section>
+
+  <!-- =================== VISITE VR =================== -->
+  <section class="lb-panel" id="tab-tour" role="tabpanel" hidden>
+    <div class="lb-note"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg><span data-i18n="lab.tour.note"></span></div>
+    <div class="lb-tour">
+      <div class="lb-stage on-dark" id="tourStage"><div class="lb-vrslot" id="tourSlot" style="position:absolute;inset:0"></div></div>
+      <div class="lb-cast" id="lbCast"></div>
+    </div>
+  </section>
+
+  <!-- =================== TECHNIQUES =================== -->
+  <section class="lb-panel" id="tab-tech" role="tabpanel" hidden>
+    <div class="lb-h"><h2 data-i18n="lab.tech.h"></h2><small data-i18n="lab.tech.s"></small></div>
+    <div class="lb-techs" id="lbTechs"></div>
+  </section>
+
+  <!-- =================== CARTE DES 28 SYSTÈMES =================== -->
+  <section class="lb-panel" id="tab-map" role="tabpanel" hidden>
+    <div class="lb-h"><h2 data-i18n="lab.map.h"></h2><small id="lbMapCount"></small></div>
+    <div class="lb-legend"><span style="--c:var(--ok)"><i></i><b data-i18n="lab.st.ready"></b></span><span style="--c:var(--warn)"><i></i><b data-i18n="lab.st.part"></b></span><span style="--c:var(--faint)"><i></i><b data-i18n="lab.st.plan"></b></span></div>
+    <div class="lb-map" id="lbMap"></div>
+  </section>
+</main>
+<footer class="credit"><span class="by"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b data-i18n="credit.by">إنشاء: عبد اللطيف فاتح</b></span><span data-i18n="credit.rights">كل حقوق محفوظة 2026 - 2027</span></footer>
+
+<script src="assets/js/sws-core.js"></script><script src="assets/js/sws-i18n.js"></script><script src="assets/js/sws-lang.js"></script><script src="assets/js/sws-theme.js"></script><script src="assets/js/sws-data.js"></script><script src="assets/js/sws-engine.js"></script><script src="assets/js/sws-config.js"></script><script src="assets/js/sws-remote.js"></script><script src="assets/js/sws-charart.js"></script><script src="assets/js/sws-characters.js"></script><script src="assets/js/sws-anim.js"></script><script src="assets/js/sws-audio.js"></script><script src="assets/js/content-ma.js"></script><script src="assets/js/sws-ui.js"></script>
+<script src="assets/js/sws-interview.js"></script>
+<script src="assets/js/sws-vr.js"></script>
+<script src="assets/js/sws-visit.js"></script>
+<script src="assets/js/sws-visit-ui.js"></script>
+<script>
+SWS.i18n.add([
+  ['lab.title', 'محاكي المساعد الاجتماعي — مختبر المهارات', 'Social Worker Simulator — Labo de compétences', 'Social Worker Simulator — Skills Lab'],
+  ['lab.eyebrow', 'وضع جديد · محاكاة حرة وواقع افتراضي', 'Nouveau mode · simulation libre et réalité virtuelle', 'New mode · free simulation and virtual reality'],
+  ['lab.lead', 'تحدّث بكلماتك أنت مع مراجع واقعي: لا خيارات جاهزة. كل عبارة تبني الثقة أو تهدمها، وما يكشفه لك المراجع يتوقف على ما بنيتَه من ثقة. وأنت صاحب المنظور الأول في المكتب.',
+    'Parlez avec vos propres mots à une personne réaliste : pas de choix tout faits. Chaque phrase construit ou détruit la confiance, et ce qu’elle vous confie dépend de celle que vous avez bâtie. Vous êtes la caméra : le bureau est vu par vos yeux.',
+    'Speak in your own words to a realistic person: no ready-made options. Every sentence builds or breaks trust, and what they share depends on the trust you built. You are the camera: the office is seen through your eyes.'],
+  ['lab.tab.iv', 'المقابلة الحرة', 'Entretien libre', 'Free interview'], ['lab.tab.tour', 'جولة VR في المكتب', 'Visite VR du bureau', 'VR office tour'],
+  ['lab.tab.tech', 'تقنيات المقابلة', 'Techniques d’entretien', 'Interview techniques'], ['lab.tab.map', 'خارطة الأنظمة الـ28', 'Carte des 28 systèmes', 'The 28-system map'],
+  ['lab.honest', 'ملاحظة صادقة: هذه المقابلة تعمل بقواعد لغوية (كلمات وعبارات مفتاحية بالعربية والفرنسية والإنجليزية)، وليست نموذج ذكاء اصطناعي توليدياً. قد لا تُحتسب بعض الصياغات النادرة؛ استعمل «أمثلة العبارات» لتعرف ما الذي يُقيَّم. ويمكن لاحقاً ربطها بنموذج لغوي دون تغيير الواجهة.',
+    'Précision honnête : cet entretien fonctionne par règles linguistiques (mots et expressions clés en arabe, français, anglais), ce n’est pas un modèle d’IA générative. Certaines formulations rares peuvent ne pas être reconnues ; utilisez les « exemples de phrases » pour voir ce qui est évalué. Un modèle de langage pourra être branché plus tard sans changer l’interface.',
+    'Honest note: this interview runs on language rules (key words and phrases in Arabic, French and English); it is not a generative-AI model. Some unusual wordings may go unrecognised; use the “example phrases” to see what is assessed. A language model can be plugged in later without changing the interface.'],
+  ['lab.pick.h', 'اختر المراجع', 'Choisissez la personne reçue', 'Choose who you will meet'], ['lab.pick.s', '4 شخصيات بخلفيات وانفعالات مختلفة', '4 personnes aux parcours et réactions différents', '4 people with different backgrounds and reactions'],
+  ['lab.vr.on', 'VR متاح', 'VR disponible', 'VR ready'], ['lab.vr.off', '2D فقط', '2D seulement', '2D only'],
+  ['lab.vr.nofull', 'لا تتوفر لهذه الشخصية صورة بجسم كامل، لذلك لا تظهر داخل مشهد الـVR.', 'Pas d’image en pied pour ce personnage : il n’apparaît pas dans la scène VR.', 'No full-body image for this character, so they do not appear in the VR scene.'],
+  ['lab.meet', 'ابدأ المقابلة', 'Commencer l’entretien', 'Start the interview'],
+  ['lab.view', 'طريقة العرض', 'Mode d’affichage', 'View mode'], ['lab.view2d', 'صورة 2D', 'Portrait 2D', '2D portrait'], ['lab.viewvr', 'مكتب 360° · VR', 'Bureau 360° · VR', '360° office · VR'],
+  ['lab.back', 'تغيير المراجع', 'Changer de personne', 'Change person'],
+  ['lab.trust', 'ثقة المراجع بك', 'Confiance envers vous', 'Their trust in you'],
+  ['lab.lv0', 'متحفّظ', 'Sur la défensive', 'Guarded'], ['lab.lv1', 'ينفتح تدريجياً', 'S’ouvre peu à peu', 'Opening up'], ['lab.lv2', 'يثق بك', 'Vous fait confiance', 'Trusting'],
+  ['lab.layer', 'طبقة {n}', 'Couche {n}', 'Layer {n}'], ['lab.layers', 'ما كشفه المراجع:', 'Ce qu’il/elle a confié :', 'What they’ve shared:'],
+  ['lab.turns', 'عدد التبادلات: {n}', 'Échanges : {n}', 'Exchanges: {n}'],
+  ['lab.case', 'ملف الحالة', 'Dossier de la situation', 'Case briefing'], ['lab.goal', 'هدفك المهني', 'Votre objectif professionnel', 'Your professional goal'], ['lab.ctx', 'السياق', 'Contexte', 'Context'],
+  ['lab.age', '{n} سنة', '{n} ans', '{n} years old'],
+  ['lab.you', 'أنت', 'Vous', 'You'], ['lab.ph', 'اكتب ما ستقوله للمراجع بكلماتك…', 'Écrivez ce que vous diriez à la personne, avec vos mots…', 'Type what you would say to the person, in your own words…'],
+  ['lab.send', 'قُل', 'Dire', 'Say'], ['lab.mic', 'تحدّث', 'Parler', 'Speak'], ['lab.silence', 'صمت مهني', 'Silence professionnel', 'Professional silence'], ['lab.end', 'إنهاء المقابلة', 'Terminer l’entretien', 'End the interview'],
+  ['lab.endhint', 'يمكنك إنهاء المقابلة بعد {n} تبادلات على الأقل. لا تُكافأ السرعة؛ يُقاس سلوكك المهني فقط.', 'Vous pouvez conclure après au moins {n} échanges. La rapidité n’est jamais récompensée : seul votre comportement professionnel compte.', 'You can end after at least {n} exchanges. Speed is never rewarded; only your professional behaviour counts.'],
+  ['lab.unlock', 'انفتح المراجع وكشف معلومة جديدة ({n}/3)', 'La personne s’ouvre : nouvelle confidence ({n}/3)', 'They open up: a new disclosure ({n}/3)'],
+  ['lab.sg.h', 'أمثلة عبارات تُقيَّم', 'Exemples de phrases évaluées', 'Example phrases that are assessed'],
+  ['lab.sg1', 'التعريف والسرّية', 'Présentation et confidentialité', 'Introduction and confidentiality'], ['lab.sg2', 'سؤال مفتوح', 'Question ouverte', 'Open question'], ['lab.sg3', 'تعاطف', 'Empathie', 'Empathy'], ['lab.sg4', 'إعادة صياغة', 'Reformulation', 'Reformulation'],
+  ['lab.sg5', 'احترام القرار', 'Respect de l’autonomie', 'Respecting autonomy'], ['lab.sg6', 'تلخيص', 'Synthèse', 'Summary'], ['lab.sg7', 'اقتراح خدمة بعد بناء الثقة', 'Orientation après la confiance', 'Referral once trust exists'], ['lab.sg8', 'ختام ومتابعة', 'Clôture et suivi', 'Closing and follow-up'],
+  ['lab.n.greet', 'تحية', 'Salutation', 'Greeting'], ['lab.n.intro', 'تعريف بالدور', 'Présentation du rôle', 'Introducing your role'], ['lab.n.conf', 'طمأنة بالسرّية', 'Confidentialité', 'Confidentiality'],
+  ['lab.n.consent', 'احترام الاختيار', 'Respect de l’autonomie', 'Respecting choice'], ['lab.n.open', 'سؤال مفتوح', 'Question ouverte', 'Open question'], ['lab.n.empathy', 'تعاطف', 'Empathie', 'Empathy'],
+  ['lab.n.scripted', 'تعاطف مكرّر يبدو آلياً', 'Empathie répétée, qui sonne creux', 'Repeated empathy that sounds scripted'], ['lab.n.reform', 'إعادة صياغة', 'Reformulation', 'Reformulation'], ['lab.n.summary', 'تلخيص', 'Synthèse', 'Summary'],
+  ['lab.n.closed', 'سؤال مغلق', 'Question fermée', 'Closed question'], ['lab.n.interrog', 'استجواب: أسئلة مغلقة متتالية', 'Interrogatoire : questions fermées en série', 'Interrogation: closed questions in a row'],
+  ['lab.n.judge', 'حكم على الشخص', 'Jugement porté', 'Judging the person'], ['lab.n.promise', 'وعد لا يُضمن', 'Promesse impossible à tenir', 'A promise you can’t keep'], ['lab.n.pressure', 'ضغط على الشخص', 'Pression exercée', 'Pressuring the person'],
+  ['lab.n.plan', 'اقتراح في وقته', 'Orientation au bon moment', 'Well-timed suggestion'], ['lab.n.planEarly', 'حلّ مبكر قبل الثقة', 'Solution trop précoce', 'A solution too early'], ['lab.n.close', 'ختام مهني', 'Clôture professionnelle', 'Professional closing'],
+  ['lab.n.silence', 'صمت مفيد بعد لحظة ثقيلة', 'Silence utile après un moment lourd', 'Useful silence after a heavy moment'], ['lab.n.silenceIdle', 'صمت بلا مضمون', 'Silence sans effet', 'Silence with no effect'],
+  ['lab.n.short', 'رسالة قصيرة جداً للتقييم', 'Message trop court pour être évalué', 'Message too short to assess'],
+  ['lab.silent', '(صمت مهني ... تنظر إليه بهدوء)', '(Silence professionnel… vous le/la regardez calmement)', '(Professional silence… you look at them calmly)'],
+  ['lab.deb.h', 'خلاصة المقابلة', 'Bilan de l’entretien', 'Interview debrief'], ['lab.deb.t', 'ثقة نهائية: {a}/100 · طبقات كُشفت: {b}/3', 'Confiance finale : {a}/100 · confidences obtenues : {b}/3', 'Final trust: {a}/100 · disclosures reached: {b}/3'],
+  ['lab.deb.used', 'ما استعملتَه:', 'Ce que vous avez utilisé :', 'What you used:'], ['lab.deb.missed', 'كان سيقوله المراجع لو بنيتَ ثقة أكبر:', 'Ce que la personne aurait confié avec plus de confiance :', 'What they would have shared with more trust:'],
+  ['lab.mc.title', 'مقابلة {name}', 'Entretien avec {name}', 'Interview with {name}'], ['lab.mc.sub', 'ثقة {a}/100 · {b}/3 طبقات', 'Confiance {a}/100 · {b}/3 confidences', 'Trust {a}/100 · {b}/3 disclosures'],
+  ['lab.mc.again', 'إعادة المقابلة', 'Refaire l’entretien', 'Redo the interview'], ['lab.mc.other', 'مراجع آخر', 'Autre personne', 'Another person'],
+  ['lab.hud', 'طبقات {l}/3 · تبادلات {n}', 'Confidences {l}/3 · échanges {n}', 'Disclosures {l}/3 · exchanges {n}'],
+  ['lab.vr.help', 'اسحب للالتفات · العجلة أو القرص للتقريب · أنت صاحب المنظور الأول', 'Glissez pour regarder autour · molette/pincement pour zoomer · vous êtes la caméra', 'Drag to look around · wheel/pinch to zoom · you are the camera'],
+  ['lab.coach', 'ملاحظات المشرف على آخر عبارة', 'Observations du superviseur sur votre dernière phrase', 'Supervisor notes on your last sentence'],
+  ['lab.vr.fallback', 'عرض 2D مبسّط (WebGL غير متاح أو الصورة محجوبة)', 'Affichage 2D simplifié (WebGL indisponible ou image bloquée)', 'Simplified 2D display (WebGL unavailable or image blocked)'],
+  ['lab.vr.gyro', 'مستشعر الحركة', 'Gyroscope', 'Motion sensor'], ['lab.vr.cb', 'نظارة Cardboard', 'Casque Cardboard', 'Cardboard headset'], ['lab.vr.xr', 'نظارة VR (تجريبي)', 'Casque VR (expérimental)', 'VR headset (experimental)'],
+  ['lab.vr.reset', 'إعادة الزاوية', 'Recentrer la vue', 'Reset view'], ['lab.vr.tts', 'قراءة الردود بصوت', 'Lire les réponses à voix haute', 'Read replies aloud'], ['lab.vr.exit', 'خروج من وضع النظارة', 'Quitter le mode casque', 'Exit headset mode'],
+  ['lab.vr.nogyro', 'مستشعر الحركة غير متاح أو لم يُمنح الإذن.', 'Gyroscope indisponible ou autorisation refusée.', 'Motion sensor unavailable or permission denied.'],
+  ['lab.tour.note', 'جولة داخل المكتب بالشخصيات ذات الجسم الكامل التي أرسلتَها. اختر شخصية لتراها في المكتب أمامك: واقفة على الأرضية أو جالسة في الكرسي، وتقرأ تعريفها في فقاعة داخل المشهد.', 'Visite du bureau avec les personnages en pied que vous avez fournis. Choisissez un personnage : vous le voyez dans le bureau, debout sur le sol ou assis dans le fauteuil en face de vous, et il se présente dans une bulle de la scène.', 'A tour of the office with the full-body characters you supplied. Pick a character: you see them in the office, standing on the floor or sitting in the chair facing you, and they introduce themselves in an in-scene bubble.'],
+  ['lab.tech.h', 'تقنيات المقابلة الاجتماعية', 'Techniques de l’entretien social', 'Social interview techniques'], ['lab.tech.s', 'ما يُقيَّم في المقابلة الحرة', 'Ce qui est évalué dans l’entretien libre', 'What the free interview assesses'],
+  ['lab.do', 'قل', 'À dire', 'Say'], ['lab.dont', 'تجنّب', 'À éviter', 'Avoid'],
+  ['lab.map.h', 'خارطة الطريق: 28 نظاماً', 'Feuille de route : 28 systèmes', 'Roadmap: 28 systems'], ['lab.map.c', '{a} جاهز · {b} جزئي · {c} مخطط', '{a} prêts · {b} partiels · {c} prévus', '{a} ready · {b} partial · {c} planned'],
+  ['lab.st.ready', 'جاهز', 'Disponible', 'Ready'], ['lab.st.part', 'جزئي', 'Partiel', 'Partial'], ['lab.st.plan', 'مخطط له', 'Prévu', 'Planned']
+]);
+
+(function () {
+  'use strict';
+  var $ = SWS.$, $$ = SWS.$$, t = SWS.t, IV = SWS.interview, make = SWS.el, esc = SWS.esc;
+
+  function lang() { return SWS.i18n.lang; }
+  function loc(a) { return SWS.L({ ar: a[0], fr: a[1], en: a[2] }); }
+  function rtlText(s) { return /[؀-ۿ]/.test(s); }
+  function tone(v) { return v >= 65 ? 'var(--ok)' : v >= 40 ? 'var(--warn)' : 'var(--bad)'; }
+
+  /* ---------- identité du travailleur social (première personne) ---------- */
+  var FEMALE = { sw_f1: 1, doc_f: 1, ben_sara: 1, sw_f2: 1, nurse_f: 1 };
+  function playerFemale() { var p = SWS.engine.profile(); return !!FEMALE[p.avatar]; }
+  /* hauteur relative des personnages en pied (taille adulte = 1) */
+  var HRATIO = { mother_baby: .93, teen_boy: .95, nurse_f: .93, sw_f2: .95, sw_m2: 1, toddler_girl: .62 };
+  function hOf(id, base) { return Math.round(base * (HRATIO[SWS.art.key(id)] || 1)); }
+  function hasFull(id) { return !!(SWS.art && SWS.art.full(id)); }
+  /* Deux emplacements réels dans la photo du bureau : ASSIS dans le fauteuil d'accueil (haut du corps, la ceinture disparaît derrière l'accoudoir)
+     ou DEBOUT sur le sol en marbre près de la porte. Hauteurs mesurées sur la photo (porte ≈ 61°, dossier du fauteuil ≈ 54°). */
+  var SIT = { lon: 61, lat: -58, h: 54 }, STAND = { lon: 90, lat: -26.5, h: 56 };   /* SIT : lat = pieds posés sur le sol devant le fauteuil ; STAND : pieds sur le marbre près de la porte */
+
+  /* =================== ONGLETS =================== */
+  var TABS = ['iv', 'visit', 'tour', 'tech', 'map'];
+  function showTab(k) {
+    TABS.forEach(function (n) { $('#tab-' + n).hidden = n !== k; });
+    $$('.lb-tab').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === k ? 'true' : 'false'); });
+    if (k === 'tour') startTour(); else if (VR && VRowner === 'tour') { /* le visualiseur est repris par l'entretien au besoin */ }
+    if (k === 'iv' && S && view === 'vr') attachVR('svrSlot');
+  }
+  $('#lbTabs').addEventListener('click', function (e) { var b = e.target.closest('.lb-tab'); if (b) showTab(b.getAttribute('data-tab')); });
+
+  /* =================== VISUALISEUR VR PARTAGÉ =================== */
+  var VR = null, VRowner = null, ttsOn = false;
+  function ensureVR() {
+    if (VR) return VR;
+    var wrap = document.createElement('div'); wrap.className = 'lb-vrhost';
+    VR = SWS.vr.create(wrap, { pano: 'assets/vr/office.jpg', fov: 84, yaw: 74, pitch: -5 });
+    VR._wrap = wrap; VR.setLabel(t('lab.viewvr'));
+    VR.on('mode', function (m) { wrap.classList.toggle('is-cb', m === 'cardboard'); paintVrTools(); });
+    VR.on('fallback', paintVrTools); VR.on('caps', paintVrTools);
+    VR.on('pick', function (id) { if (VRowner === 'tour') pickCast(id); });
+    return VR;
+  }
+  /* barre d'outils + puce d'état, attachées à l'emplacement actif (frères du canvas pour que :is-cb les masque) */
+  function attachVR(slotId) {
+    var slot = $('#' + slotId), v = ensureVR();
+    slot.innerHTML = ''; slot.appendChild(v._wrap);
+    var tools = document.createElement('div'); tools.className = 'lb-vrtools'; tools.id = 'vrTools';
+    tools.innerHTML =
+      '<button type="button" class="icon-btn" data-act="gyro" aria-pressed="false" data-sfx="soft" title="' + esc(t('lab.vr.gyro')) + '" aria-label="' + esc(t('lab.vr.gyro')) + '">' + SWS.icon('compass') + '</button>' +
+      '<button type="button" class="icon-btn" data-act="cb" data-sfx="soft" title="' + esc(t('lab.vr.cb')) + '" aria-label="' + esc(t('lab.vr.cb')) + '">' + SWS.icon('eye') + '</button>' +
+      '<button type="button" class="icon-btn" data-act="xr" data-sfx="soft" hidden title="' + esc(t('lab.vr.xr')) + '" aria-label="' + esc(t('lab.vr.xr')) + '">' + SWS.icon('cube') + '</button>' +
+      '<button type="button" class="icon-btn" data-act="reset" data-sfx="soft" title="' + esc(t('lab.vr.reset')) + '" aria-label="' + esc(t('lab.vr.reset')) + '">' + SWS.icon('rotate') + '</button>' +
+      '<button type="button" class="icon-btn" data-act="tts" aria-pressed="' + ttsOn + '" data-sfx="soft" title="' + esc(t('lab.vr.tts')) + '" aria-label="' + esc(t('lab.vr.tts')) + '">' + SWS.icon(ttsOn ? 'volume' : 'volume-off') + '</button>';
+    var chip = document.createElement('span'); chip.className = 'lb-vrchip'; chip.id = 'vrChip'; chip.hidden = true;
+    var exit = document.createElement('button'); exit.type = 'button'; exit.className = 'lb-vrexit'; exit.innerHTML = SWS.icon('x') + ' ' + esc(t('lab.vr.exit')); exit.addEventListener('click', function () { v.setMode('flat'); });
+    var mic = null;
+    if (SR && slotId === 'svrSlot') { mic = document.createElement('button'); mic.type = 'button'; mic.className = 'lb-vrmic2'; mic.innerHTML = SWS.icon('mic') + ' ' + esc(t('lab.mic')); mic.addEventListener('click', listen); }
+    var help = document.createElement('div'); help.className = 'lb-vrhelp'; help.textContent = t('lab.vr.help');
+    slot.appendChild(tools); slot.appendChild(chip); slot.appendChild(exit); if (mic) slot.appendChild(mic); slot.appendChild(help);
+    /* les éléments « sœurs » du conteneur du canvas : is-cb est posé sur le conteneur du canvas */
+    tools.addEventListener('click', onTool);
+    VRowner = slotId === 'svrSlot' ? 'iv' : 'tour';
+    paintVrTools(); v.setMode('flat');
+  }
+  function paintVrTools() {
+    var tools = $('#vrTools'), chip = $('#vrChip'); if (!tools || !VR) return;
+    var gy = $('[data-act=gyro]', tools), cb = $('[data-act=cb]', tools), xr = $('[data-act=xr]', tools);
+    gy.disabled = !VR.caps.gyro; cb.disabled = !VR.caps.cardboard; xr.hidden = !VR.caps.xr;
+    chip.hidden = !VR.fallback; chip.innerHTML = VR.fallback ? SWS.icon('alert') + '<span>' + esc(t('lab.vr.fallback')) + '</span>' : '';
+  }
+  function onTool(e) {
+    var b = e.target.closest('[data-act]'); if (!b || b.disabled) return; var a = b.getAttribute('data-act');
+    if (a === 'gyro') { VR.gyro(b.getAttribute('aria-pressed') !== 'true').then(function (on) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (!on && b.getAttribute('aria-pressed') === 'false' && VR.caps.gyro && e.isTrusted) { /* refus d'autorisation éventuel */ } }); }
+    else if (a === 'cb') VR.setMode('cardboard');
+    else if (a === 'xr') VR.xr();
+    else if (a === 'reset') VR.look(VRowner === 'tour' ? 0 : 74, VRowner === 'tour' ? -6 : -5, 600);
+    else if (a === 'tts') { ttsOn = !ttsOn; b.setAttribute('aria-pressed', ttsOn ? 'true' : 'false'); b.innerHTML = SWS.icon(ttsOn ? 'volume' : 'volume-off'); if (!ttsOn && window.speechSynthesis) speechSynthesis.cancel(); }
+  }
+  function speak(text) {
+    if (!ttsOn || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text.replace(/\([^)]*\)/g, '').trim()); u.lang = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[lang()]; speechSynthesis.speak(u); } catch (err) { /* synthèse vocale absente */ }
+  }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function listen() {
+    if (!SR) return; var r = new SR(), btn = $('#lbMic');
+    r.lang = { ar: 'ar-MA', fr: 'fr-FR', en: 'en-US' }[lang()]; r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = function (e) { var tx = e.results[0][0].transcript; $('#lbText').value = tx; send(tx); };
+    r.onerror = r.onend = function () { btn.classList.remove('is-rec'); };
+    try { r.start(); btn.classList.add('is-rec'); } catch (err) { btn.classList.remove('is-rec'); }
+  }
+
+  /* =================== CHOIX DU PERSONNAGE =================== */
+  var ORDER = ['khadija', 'youssef', 'sara', 'ahmed'];
+  function renderPers() {
+    var box = $('#lbPers'); box.innerHTML = '';
+    ORDER.forEach(function (id) {
+      var P = IV.personas[id], vr = hasFull(P.char);
+      var b = make('button', 'lb-pcard'); b.type = 'button'; b.setAttribute('data-sfx', 'open');
+      b.innerHTML = '<div class="lb-pfig"><div class="live"></div><span class="lb-pvr' + (vr ? '' : ' lb-pvr--off') + '" title="' + esc(vr ? '' : t('lab.vr.nofull')) + '">' + SWS.icon(vr ? 'cube' : 'user') + esc(t(vr ? 'lab.vr.on' : 'lab.vr.off')) + '</span></div>' +
+        '<div class="lb-pbody"><b>' + esc(loc(P.name)) + '</b><span class="r">' + esc(loc(P.role)) + ' · ' + esc(t('lab.age', { n: P.age })) + '</span><p>' + esc(loc(P.context)) + '</p><span class="go">' + esc(t('lab.meet')) + ' ' + SWS.icon('arrow-right', 'i--flip') + '</span></div>';
+      b.addEventListener('click', function () { start(id); });
+      box.appendChild(b);
+      SWS.anim.mount($('.live', b), P.char, { frame: 'bust', badge: false, expr: 'neutral', pose: P.pose || undefined });
+    });
+  }
+
+  /* =================== SÉANCE =================== */
+  var S = null, P = null, view = '2d', chat = [], busy = false, curExpr = 'neutral', done = false;
+  /* Pose : si une image ASSISE existe (youssef), il est assis dans le fauteuil face à l'apprenant, corps entier avec les jambes ;
+     sinon la personne reste DEBOUT sur le sol. Jamais de corps coupé en deux. */
+  function placeBen(smooth) {
+    if (!VR || !P) return;
+    var seat = SWS.art.sit(P.char), k = SWS.art.key(P.char), g = seat ? SIT : STAND, r = seat ? 1 : (HRATIO[k] || 1);
+    VR.setActors([{ id: 'ben', src: seat || SWS.art.full(P.char), lon: g.lon, lat: g.lat, h: Math.round(g.h * r), shadow: true, name: loc(P.name) }]);
+    VR.look(seat ? 68 : 78, seat ? -19 : 6, smooth ? 700 : 1);
+  }
+
+  function start(id) {
+    P = IV.personas[id]; S = IV.start(id); chat = []; busy = false; done = false;
+    $('#ivPick').hidden = true; $('#ivRun').hidden = false;
+    $('#lbText').value = ''; $('#lbText').disabled = false;
+    paintCase(); paintSugs(); paintMeter();
+    var vrOk = hasFull(P.char);
+    $$('#lbView button').forEach(function (b) { b.disabled = b.getAttribute('data-view') === 'vr' && !vrOk; b.title = b.disabled ? t('lab.vr.nofull') : ''; });
+    setView(vrOk && view === 'vr' ? 'vr' : '2d');
+    showExpr(P.lvlExpr[0]);
+    chat.push({ who: 'ben', r: P.open, d: null });
+    renderChat(); if (view === '2d') benShow(P.open, null);
+    window.scrollTo({ top: $('#lbTabs').offsetTop - 90, behavior: 'smooth' });
+  }
+  $('#lbBack').addEventListener('click', function () {
+    if (S && !done && S.turns > 0 && !confirm(t('lab.back') + ' ?')) return;
+    S = null; P = null; $('#ivRun').hidden = true; $('#ivPick').hidden = false; if (window.speechSynthesis) speechSynthesis.cancel();
+  });
+
+  function paintCase() {
+    $('#lbName').textContent = loc(P.name); $('#lbRole').textContent = loc(P.role) + ' · ' + t('lab.age', { n: P.age });
+    $('#lbCase').innerHTML = '<h5>' + esc(t('lab.ctx')) + '</h5><p>' + esc(loc(P.context)) + '</p><h5>' + esc(t('lab.goal')) + '</h5><p>' + esc(loc(P.goal)) + '</p>';
+    $('#lbEndHint').textContent = t('lab.endhint', { n: IV.MIN_TURNS });
+  }
+  function sugList() {
+    var f = playerFemale(), L = lang();
+    var intro = L === 'ar' ? 'مرحباً، أنا ' + (f ? 'مساعدة اجتماعية' : 'مساعد اجتماعي') + ' هنا لأسمعك. ما نقوله بيننا يبقى سرياً.'
+      : L === 'fr' ? 'Bonjour, je suis ' + (f ? 'assistante sociale' : 'assistant social') + ' ici pour vous écouter. Ce que nous disons reste confidentiel.'
+      : 'Hello, I am a social worker here to listen. What we say stays between us.';
+    var all = {
+      ar: ['هل تودّ أن تحكي لي ما الذي أتى بك اليوم؟', 'أتفهّم أن الأمر صعب عليك، وأقدّر شجاعتك في الحضور.', 'إذا فهمت جيداً، فأنت تشعر بالقلق على أسرتك؟', 'ما تريده أنت هو ما يهمني؛ القرار لك.', 'لنلخّص ما قلناه حتى الآن.', 'إذا رغبتَ، يمكنني أن أوجّهك إلى جمعية تساعد في مثل وضعك.', 'شكراً على ثقتك. هل نحدّد موعداً قادماً للمتابعة؟'],
+      fr: ['Voulez-vous me raconter ce qui vous amène aujourd’hui ?', 'Je comprends que ce soit difficile, et j’admire votre courage de venir.', 'Si je comprends bien, vous vous inquiétez pour votre famille ?', 'Ce que vous souhaitez compte avant tout ; la décision vous appartient.', 'Résumons ce que nous avons dit jusqu’ici.', 'Si vous le souhaitez, je peux vous orienter vers une association.', 'Merci de votre confiance. Fixons-nous un prochain rendez-vous de suivi ?'],
+      en: ['Would you like to tell me what brought you here today?', 'I understand this is hard, and I admire your courage in coming.', 'If I understand correctly, you are worried about your family?', 'What you want matters most to me; the decision is yours.', 'Let me summarize what we have said so far.', 'If you wish, I can refer you to an association that helps in situations like yours.', 'Thank you for your trust. Shall we set a follow-up appointment?']
+    }[L];
+    return [intro].concat(all);
+  }
+  function paintSugs() {
+    var ul = $('#lbSugs'); ul.innerHTML = '';
+    sugList().forEach(function (s, i) {
+      var li = make('li'), b = make('button', 'lb-sug'); b.type = 'button'; b.setAttribute('data-sfx', 'none');
+      b.innerHTML = '<b>' + esc(t('lab.sg' + (i + 1))) + '</b>' + esc(s);
+      b.addEventListener('click', function () { var ta = $('#lbText'); ta.value = s; ta.focus(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function paintMeter() {
+    if (!S) return; var v = S.trust, fill = $('#lbFill');
+    fill.style.width = v + '%'; fill.style.background = tone(v);
+    $('#lbTrustVal').textContent = v; $('#lbLevel').textContent = t('lab.lv' + IV.level(v));
+    $('#lbTurns').textContent = t('lab.turns', { n: S.turns });
+    var tr = $('#lbTrack'); if (!tr.querySelector('.lb-mark')) IV.thresholds.forEach(function (m) { var k = make('i', 'lb-mark'); k.style.insetInlineStart = m + '%'; tr.appendChild(k); });
+    var lay = $('#lbLay'); lay.innerHTML = '<span>' + esc(t('lab.layers')) + '</span>';
+    for (var i = 1; i <= 3; i++) lay.insertAdjacentHTML('beforeend', '<span class="lb-dot' + (S.layers >= i ? ' on' : '') + '">' + SWS.icon(S.layers >= i ? 'key' : 'lock') + esc(t('lab.layer', { n: i })) + '</span>');
+    $('#lbEnd').disabled = done || S.turns < IV.MIN_TURNS;
+    if (VR && view === 'vr') VR.setHud({ title: loc(P.name) + ' · ' + t('lab.lv' + IV.level(v)), value: v, marks: IV.thresholds, caption: t('lab.hud', { l: S.layers, n: S.turns }), rtl: lang() === 'ar' });
+  }
+
+  /* ---------- vue : portrait 2D ou bureau VR ---------- */
+  function setView(v) {
+    view = v;
+    $$('#lbView button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-view') === v ? 'true' : 'false'); });
+    $('#s2d').hidden = v !== '2d'; $('#svr').hidden = v !== 'vr';
+    if (v === 'vr') {
+      attachVR('svrSlot'); ensureVR();
+      placeBen();
+      paintMeter();
+      var last = chat.filter(function (c) { return c.who === 'ben'; }).pop(); if (last) benShow(last.r, last.d);
+    }
+  }
+  $('#lbView').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.disabled && S) setView(b.getAttribute('data-view')); });
+
+  function showExpr(e) {
+    curExpr = e; var host = $('#lbFig');
+    SWS.anim.mount(host, P.char, { expr: e, frame: 'bust', pose: P.pose || undefined, badge: false });
+    host.setAttribute('aria-label', loc(P.name));
+  }
+  function benText(r, d) { return loc(r) + (d ? ' ' + loc(d) : ''); }
+  function benShow(r, d) {
+    var text = benText(r, d);
+    if (view === 'vr' && VR) { VR.say('ben', text, { kind: 'ben', rtl: lang() === 'ar', speed: 55 }); }
+    var p = $('#lbBubbleP'); p.innerHTML = '';
+    text.split(/\s+/).forEach(function (w, i) { var s = make('span', '', w); s.style.setProperty('--i', i); p.appendChild(s); p.appendChild(document.createTextNode(' ')); });
+    $('#lbBubbleWho').textContent = loc(P.name);
+    var a = SWS.anim.of($('#lbFig')); if (a) a.talk(Math.max(1200, text.split(/\s+/).length * 55 + 500), { after: SWS.anim.fromExpr(curExpr).state });
+    speak(text);
+  }
+
+  /* =================== DIALOGUE =================== */
+  var SYM = { good: '✓', bad: '✗', neutral: '•' };
+  var NOTE_TONE = { greet: 'good', intro: 'good', conf: 'good', consent: 'good', open: 'good', empathy: 'good', scripted: 'bad', reform: 'good', summary: 'good', closed: 'neutral', interrog: 'bad', judge: 'bad', promise: 'bad', pressure: 'bad', plan: 'good', planEarly: 'bad', close: 'good', silence: 'good', silenceIdle: 'neutral' };
+
+  function renderChat() {
+    var box = $('#lbChat'); box.innerHTML = '';
+    chat.forEach(function (c) {
+      var d;
+      if (c.who === 'sys') { d = make('div', 'lb-sys'); d.innerHTML = SWS.icon(c.icon || 'key') + esc(t(c.key, c.p || { n: c.n })); }
+      else if (c.who === 'debrief') { d = make('div', 'lb-deb'); d.innerHTML = c.html(); }
+      else if (c.who === 'ben') { d = make('div', 'lb-msg lb-msg--ben'); d.innerHTML = '<small class="who">' + esc(loc(P.name)) + '</small>' + esc(benText(c.r, c.d)); }
+      else {
+        d = make('div', 'lb-msg lb-msg--sw' + (c.silence ? ' is-silence' : '')); d.setAttribute('dir', rtlText(c.text) ? 'rtl' : 'ltr');
+        var chips = (c.notes || []).map(function (n) { return '<span class="lb-chip ' + n.tone + '">' + SYM[n.tone] + ' ' + esc(t('lab.n.' + n.k)) + '</span>'; });
+        if (!c.notes || !c.notes.length) chips.push('<span class="lb-chip neutral">• ' + esc(t('lab.n.short')) + '</span>');
+        if (c.delta) chips.push('<span class="lb-chip delta ' + (c.delta > 0 ? 'good' : 'bad') + '">' + esc(t('lab.trust')) + ' ' + (c.delta > 0 ? '+' : '') + c.delta + '</span>');
+        d.innerHTML = '<small class="who">' + esc(t('lab.you')) + '</small>' + esc(c.text) + '<div class="lb-chips">' + chips.join('') + '</div>';
+      }
+      box.appendChild(d);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /* le superviseur n'est pas un personnage de la scène (le travailleur social est seul avec la personne : confidentialité) :
+     ses observations apparaissent sur une carte devant les yeux de l'apprenant */
+  function coachCard(res) {
+    if (!VR || view !== 'vr') return;
+    var lines = [{ t: t('lab.coach'), tone: 'neutral' }].concat((res.notes || []).map(function (n) { return { t: SYM[n.tone] + ' ' + t('lab.n.' + n.k), tone: n.tone }; }));
+    if (lines.length === 1) lines.push({ t: '• ' + t('lab.n.short'), tone: 'neutral' });
+    if (res.delta) lines.push({ t: t('lab.trust') + ' ' + (res.delta > 0 ? '+' : '') + res.delta, tone: res.delta > 0 ? 'good' : 'bad' });
+    VR.sayCoach(lines, { rtl: lang() === 'ar', ttl: 8000, fs: 30, maxW: 560 });
+  }
+
+  function turn(entry, res) {
+    chat.push(entry); renderChat(); paintMeter(); coachCard(res);
+    setTimeout(function () {
+      if (!S) return;
+      chat.push({ who: 'ben', r: res.reply.react, d: res.reply.disc });
+      if (res.unlocked) { chat.push({ who: 'sys', key: 'lab.unlock', n: res.unlocked }); SWS.sfx && SWS.sfx.good && SWS.sfx.good(); }
+      else if (res.harsh) SWS.sfx && SWS.sfx.bad && SWS.sfx.bad();
+      showExpr(res.expr); benShow(res.reply.react, res.reply.disc); renderChat(); paintMeter(); busy = false;
+    }, 600);
+  }
+  function send(text) {
+    text = (text || '').trim(); if (!S || done || busy || !text) return; busy = true;
+    var res = IV.say(S, text);
+    if (view === 'vr' && VR) VR.sayMe(text, { rtl: rtlText(text), ttl: 6500 });
+    turn({ who: 'sw', text: text, notes: res.notes, delta: res.delta }, res);
+    $('#lbText').value = '';
+  }
+  $('#lbForm').addEventListener('submit', function (e) { e.preventDefault(); send($('#lbText').value); });
+  $('#lbText').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(this.value); } });
+  $('#lbSilence').addEventListener('click', function () {
+    if (!S || done || busy) return; busy = true; var res = IV.silence(S);
+    if (view === 'vr' && VR) VR.sayMe(t('lab.silent'), { rtl: lang() === 'ar', ttl: 3000 });
+    turn({ who: 'sw', text: t('lab.silent'), notes: res.notes, delta: res.delta, silence: true }, res);
+  });
+  if (SR) $('#lbMic').hidden = false;
+  $('#lbMic').addEventListener('click', listen);
+
+  /* =================== CLÔTURE =================== */
+  $('#lbEnd').addEventListener('click', function () {
+    if (!S || done || S.turns < IV.MIN_TURNS) return; done = true; $('#lbText').disabled = true;
+    var f = IV.finish(S), Pn = P, id = P.id;
+    var res = SWS.engine.completeMission({ id: 'iv_' + id, kind: 'training', obs: f.obs, outcome: f.outcome, runId: 'iv_' + id + '_' + Date.now().toString(36) });
+    chat.push({ who: 'debrief', html: function () {
+      var used = Object.keys(f.counts).map(function (k) { var tn = NOTE_TONE[k] || 'neutral'; return '<span class="lb-chip ' + tn + '">' + SYM[tn] + ' ' + esc(t('lab.n.' + k)) + (f.counts[k] > 1 ? ' ×' + f.counts[k] : '') + '</span>'; }).join('');
+      var missed = Pn.layers.slice(f.layers).map(function (l) { return '<div class="missed">' + SWS.icon('lock') + ' ' + esc(loc(l)) + '</div>'; }).join('');
+      return '<h4>' + esc(t('lab.deb.h')) + '</h4><p>' + esc(t('lab.deb.t', { a: f.trust, b: f.layers })) + '</p><p style="margin-top:6px"><b>' + esc(t('lab.deb.used')) + '</b></p><div class="chips">' + (used || '—') + '</div>' +
+        (missed ? '<p><b>' + esc(t('lab.deb.missed')) + '</b></p>' + missed : '');
+    } });
+    renderChat(); paintMeter();
+    showExpr(f.trust >= 65 ? 'happy' : f.trust >= 40 ? 'neutral' : 'sad');
+    SWS.ui.missionComplete(res, {
+      title: t('lab.mc.title', { name: loc(Pn.name) }), subtitle: t('lab.mc.sub', { a: f.trust, b: f.layers }),
+      buttons: [{ label: t('lab.mc.again'), primary: true, onClick: function () { start(id); } }, { label: t('lab.mc.other'), onClick: function () { S = null; $('#ivRun').hidden = true; $('#ivPick').hidden = false; } }]
+    });
+  });
+
+  /* =================== VISITE VR =================== */
+  var CAST = ['nurse_f', 'ben_khadija', 'ben_youssef', 'toddler_girl'];   /* لا مساعد اجتماعي في المشهد: المتعلم هو المساعد الاجتماعي */
+  var tourSel = null, tourStarted = false;
+  function startTour() {
+    attachVR('tourSlot'); ensureVR(); VR.setActors([]); VR.clearCoach(); VR.clearMe(); VR.clearBubble('ben'); VR.look(STAND.lon - 12, 9, 1); tourStarted = true; renderCast();
+    if (!tourSel) setTimeout(function () { pickCast(CAST[0]); }, 400);
+    else pickCast(tourSel);
+  }
+  function renderCast() {
+    var box = $('#lbCast'); box.innerHTML = '';
+    CAST.forEach(function (id) {
+      var ch = SWS.chars.get(id); if (!ch) return;
+      var b = make('button', 'lb-cbtn'); b.type = 'button'; b.setAttribute('data-sfx', 'soft'); b.setAttribute('aria-pressed', tourSel === id ? 'true' : 'false');
+      b.innerHTML = '<span class="av">' + SWS.chars.portrait(id, 'neutral', { frame: 'face' }) + '</span><span><b>' + esc(SWS.chars.name(ch)) + '</b><small>' + esc(SWS.chars.role(ch)) + '</small></span>';
+      b.addEventListener('click', function () { pickCast(id); });
+      box.appendChild(b);
+    });
+  }
+  function pickCast(id) {
+    if (CAST.indexOf(id) < 0 || !VR || VRowner !== 'tour') return; tourSel = id; var ch = SWS.chars.get(id);
+    var seat = SWS.art.sit(id), g = seat ? SIT : STAND;
+    VR.setActors([{ id: id, src: seat || SWS.art.full(id), lon: g.lon, lat: g.lat, h: seat ? g.h : hOf(id, g.h), shadow: true, name: SWS.chars.name(ch) }]);
+    VR.look(seat ? 68 : g.lon - 12, seat ? -19 : 9, 600);
+    VR.say(id, SWS.chars.name(ch) + ' — ' + SWS.chars.role(ch) + '. ' + SWS.chars.desc(ch), { kind: 'say', rtl: lang() === 'ar', speed: 40, maxW: 520, fs: 26 });
+    VR.talk(id, 2500); renderCast();
+  }
+
+  /* =================== TECHNIQUES =================== */
+  var TECH = [
+    { t: ['الاستقبال والتعريف بالدور', 'Accueil et présentation du rôle', 'Welcome and introducing your role'], w: ['الجملة الأولى تحدّد الجو كله: قدّم نفسك ودورك قبل أي سؤال.', 'La première phrase donne le ton : présentez-vous et présentez votre rôle avant toute question.', 'Your first sentence sets the tone: introduce yourself and your role before any question.'],
+      d: ['مرحباً، أنا مساعد اجتماعي هنا لأسمعك.', 'Bonjour, je suis assistant social, ici pour vous écouter.', 'Hello, I’m a social worker here to listen.'], n: ['ماذا تريد؟ تكلّم بسرعة.', 'Qu’est-ce que vous voulez ? Dites vite.', 'What do you want? Make it quick.'] },
+    { t: ['السرّية وحدودها', 'Confidentialité et ses limites', 'Confidentiality and its limits'], w: ['اشرح السرّ المهني بصدق، بما فيه حدوده عند وجود خطر.', 'Expliquez le secret professionnel avec honnêteté, y compris ses limites en cas de danger.', 'Explain professional confidentiality honestly, including its limits when there is danger.'],
+      d: ['ما نقوله بيننا يبقى سرياً، إلا إذا كان هناك خطر عليك أو على طفل.', 'Ce que nous disons reste confidentiel, sauf danger pour vous ou pour un enfant.', 'What we say stays confidential, unless you or a child are in danger.'], n: ['لا تقلق، سيكون كل شيء بخير وسأضمن لك ذلك.', 'Ne vous inquiétez pas, tout ira bien, je vous le garantis.', 'Don’t worry, everything will be fine, I guarantee it.'] },
+    { t: ['الأسئلة المفتوحة', 'Questions ouvertes', 'Open questions'], w: ['تدعو الشخص ليحكي بكلماته: كيف؟ ماذا حدث؟ احكِ لي...', 'Elles invitent la personne à raconter avec ses mots : comment ? que s’est-il passé ? racontez-moi…', 'They invite the person to tell it in their words: how? what happened? tell me…'],
+      d: ['هل تودّ أن تحكي لي ما الذي حدث؟', 'Voulez-vous me raconter ce qui s’est passé ?', 'Would you like to tell me what happened?'], n: ['هل ضربك؟ هل تخافين؟ هل ستتركينه؟', 'Il vous a frappée ? Vous avez peur ? Vous allez le quitter ?', 'Did he hit you? Are you afraid? Will you leave him?'] },
+    { t: ['إعادة الصياغة', 'Reformulation', 'Reformulation'], w: ['أعد بكلماتك ما فهمته ليتأكد الشخص أنه مسموع ويصحّح عند اللزوم.', 'Reprenez avec vos mots ce que vous avez compris : la personne se sent entendue et corrige si besoin.', 'Say back what you understood so the person feels heard and can correct you.'],
+      d: ['إذا فهمت جيداً، فأنت تخشى أن يضيع ابنك منك؟', 'Si je comprends bien, vous craignez de perdre votre fils ?', 'If I understand correctly, you’re afraid of losing your son?'], n: ['أنت تبالغ، الأمر ليس بهذا السوء.', 'Vous exagérez, ce n’est pas si grave.', 'You’re exaggerating, it’s not that bad.'] },
+    { t: ['التعاطف الصادق', 'Empathie authentique', 'Authentic empathy'], w: ['سمِّ المشاعر دون حكم ولا مبالغة، ولا تكرّر العبارة نفسها فتبدو آلية.', 'Nommez l’émotion sans jugement ni emphase, et ne répétez pas la même formule : elle sonnerait creux.', 'Name the feeling without judgement or drama, and don’t repeat the same line or it sounds scripted.'],
+      d: ['يبدو أن الأمر مؤلم جداً بالنسبة إليك.', 'Cela semble très douloureux pour vous.', 'That sounds very painful for you.'], n: ['كان عليك أن تفكري في أولادك قبل ذلك.', 'Vous auriez dû penser à vos enfants avant.', 'You should have thought of your children before.'] },
+    { t: ['الصمت المهني', 'Le silence professionnel', 'Professional silence'], w: ['بعد أن يبوح الشخص بشيء ثقيل، اترك له لحظة. زر «صمت مهني» يفيد فقط بعد اعتراف.', 'Après une confidence lourde, laissez un temps. Le bouton « silence » n’aide qu’après une confidence.', 'After a heavy disclosure, leave a moment. The “silence” button only helps after a disclosure.'],
+      d: ['(تتوقف لحظة وتنظر إليه بهدوء)', '(Vous marquez une pause et le/la regardez calmement)', '(You pause and look at them calmly)'], n: ['أجب بسرعة، ليس لدي وقت.', 'Répondez vite, je n’ai pas le temps.', 'Answer quickly, I don’t have time.'] },
+    { t: ['احترام الاستقلالية والموافقة', 'Respect de l’autonomie et du consentement', 'Respecting autonomy and consent'], w: ['القرار للشخص. اعرض الخيارات واسأل عن رأيه قبل أي إحالة.', 'La décision revient à la personne. Proposez des options et demandez son avis avant toute orientation.', 'The decision is theirs. Offer options and ask their view before any referral.'],
+      d: ['ما تريده أنت هو ما يهمني؛ القرار لك.', 'Ce que vous souhaitez compte avant tout ; la décision vous appartient.', 'What you want matters most; the decision is yours.'], n: ['يجب أن تذهبي إلى الجمعية اليوم.', 'Il faut que vous alliez à l’association aujourd’hui.', 'You must go to the association today.'] },
+    { t: ['الختام والمتابعة', 'Clôture et suivi', 'Closing and follow-up'], w: ['لخّص، حدّد الخطوة التالية، واتفقا على موعد. لا تقترح خدمة قبل أن تتكوّن الثقة.', 'Synthétisez, précisez la suite et convenez d’un rendez-vous. N’orientez pas avant que la confiance existe.', 'Summarise, name the next step and agree a date. Don’t refer before trust exists.'],
+      d: ['شكراً على ثقتك. هل نحدّد موعداً قادماً للمتابعة؟', 'Merci de votre confiance. Fixons-nous un prochain rendez-vous de suivi ?', 'Thank you for your trust. Shall we set a follow-up appointment?'], n: ['انتهى الوقت، أراك يوماً ما.', 'Le temps est écoulé, à un de ces jours.', 'Time’s up, see you sometime.'] }
+  ];
+  function renderTech() {
+    var box = $('#lbTechs'); box.innerHTML = '';
+    TECH.forEach(function (x, i) {
+      var d = make('article', 'lb-tech');
+      d.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><h3>' + esc(loc(x.t)) + '</h3><p>' + esc(loc(x.w)) + '</p>' +
+        '<div class="lb-ex do"><b>' + esc(t('lab.do')) + '</b>' + esc(loc(x.d)) + '</div><div class="lb-ex dont"><b>' + esc(t('lab.dont')) + '</b>' + esc(loc(x.n)) + '</div>';
+      box.appendChild(d);
+    });
+  }
+
+  /* =================== CARTE DES 28 SYSTÈMES =================== */
+  var MAP = [
+    ['personnages réalistes', 'part', 'شخصيات افتراضية واقعية', 'Personnages virtuels réalistes', 'Realistic virtual characters'],
+    ['entretien libre', 'ready', 'نظام المقابلة الحرة', 'Système d’entretien libre', 'Free interview system'],
+    ['confiance', 'ready', 'نظام الثقة والعلاقة', 'Système de confiance et de relation', 'Trust and relationship system'],
+    ['enquête', 'part', 'أدوات التقييم والتحقيق الاجتماعي', 'Outils d’évaluation et d’investigation sociale', 'Social assessment and investigation tools'],
+    ['décisions', 'part', 'سيناريوهات قرار متعددة النتائج', 'Scénarios de décision à issues multiples', 'Multi-outcome decision scenarios'],
+    ['suivi', 'plan', 'متابعة الحالة عبر الزمن', 'Suivi du dossier dans le temps', 'Case follow-up over time'],
+    ['institutions', 'part', 'محاكاة المؤسسات والخدمات', 'Simulation des institutions et services', 'Institutions and services simulation'],
+    ['équipe', 'plan', 'اجتماعات الفريق متعدد التخصصات', 'Réunions d’équipe pluridisciplinaire', 'Multidisciplinary team meetings'],
+    ['vr', 'part', 'الواقع الافتراضي والغامر (VR/3D)', 'Réalité virtuelle et immersive (VR/3D)', 'Virtual and immersive reality (VR/3D)'],
+    ['gamification', 'ready', 'التلعيب (نقاط، رتب، شارات، شهادات)', 'Ludification (XP, rangs, badges, certificats)', 'Gamification (XP, ranks, badges, certificates)'],
+    ['superviseur', 'part', 'المشرف الذكي والتغذية الراجعة', 'Superviseur intelligent et retours', 'AI-style supervisor and feedback'],
+    ['parcours', 'part', 'مسارات تعلّم متدرّجة مع الإعادة', 'Parcours d’apprentissage progressifs', 'Progressive learning paths with replays'],
+    ['crise', 'plan', 'محاكاة الأزمات والطوارئ', 'Simulation de crises et d’urgences', 'Crisis and emergency simulation'],
+    ['documents', 'part', 'استوديو الوثائق والتقارير (PDF/Word)', 'Studio de documents et rapports (PDF/Word)', 'Documents and reports studio (PDF/Word)'],
+    ['bibliothèque', 'plan', 'المكتبة وقاعدة المعرفة', 'Bibliothèque et base de connaissances', 'Library and knowledge base'],
+    ['langues', 'part', 'تعدد اللغات (عربية، فرنسية، إنجليزية، دارجة، أمازيغية)', 'Multilinguisme (AR, FR, EN, darija, amazighe)', 'Multilingual (AR, FR, EN, Darija, Amazigh)'],
+    ['multi', 'part', 'اللعب التعاوني بالأدوار', 'Jeu collaboratif par rôles', 'Collaborative role play'],
+    ['profil', 'ready', 'الملف المهني للمتعلّم', 'Dossier professionnel de l’apprenant', 'Learner professional profile'],
+    ['enquête sociale', 'plan', 'التحقيق الاجتماعي مع تقريره', 'Enquête sociale et son rapport', 'Social inquiry and report'],
+    ['techniques', 'ready', 'تقنيات المقابلة الاجتماعية', 'Techniques d’entretien social', 'Social interview techniques'],
+    ['kafala', 'plan', 'مسطرة الكفالة (المغرب)', 'Procédure de kafala (Maroc)', 'Kafala procedure (Morocco)'],
+    ['visite', 'part', 'الزيارة المنزلية وتقريرها', 'Visite à domicile et son rapport', 'Home visit and report'],
+    ['casework', 'part', 'التدخل الفردي (Casework)', 'Intervention individuelle (casework)', 'Individual intervention (casework)'],
+    ['groupe', 'plan', 'العمل مع الجماعات', 'Travail de groupe', 'Group work'],
+    ['esj', 'plan', 'فضاء صحة الشباب (ESJ)', 'Espace Santé Jeunes (ESJ)', 'Youth Health Space (ESJ)'],
+    ['réseau', 'plan', 'العمل الشراكي والشبكات', 'Travail partenarial et en réseau', 'Partnership and network work'],
+    ['outils', 'ready', 'الأدوات: جينوغرام، إيكوماب، شجرة المشكل…', 'Outils : génogramme, écocarte, arbre à problèmes…', 'Tools: genogram, ecomap, problem tree…'],
+    ['résilience', 'plan', 'الصبر والصمود وتدبير الضغط والاحتراق', 'Patience, résilience, gestion du stress et burn-out', 'Patience, resilience, stress and burnout management']
+  ];
+  function renderMap() {
+    var box = $('#lbMap'); box.innerHTML = ''; var cnt = { ready: 0, part: 0, plan: 0 };
+    MAP.forEach(function (m, i) {
+      cnt[m[1]]++;
+      var d = make('div', 'lb-mi ' + m[1]);
+      d.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><div><b>' + esc(loc(m.slice(2))) + '</b><small>' + esc(t('lab.st.' + m[1])) + '</small></div>';
+      box.appendChild(d);
+    });
+    $('#lbMapCount').textContent = t('lab.map.c', { a: cnt.ready, b: cnt.part, c: cnt.plan });
+  }
+
+  /* =================== LANGUE =================== */
+  SWS.i18n.onChange(function () {
+    renderPers(); renderTech(); renderMap(); if (tourStarted) renderCast();
+    if (S) { paintCase(); paintSugs(); paintMeter(); renderChat(); }
+    if (VR) VR.setLabel(t('lab.viewvr'));
+  });
+  renderPers(); renderTech(); renderMap();
+  /* lien direct depuis l'accueil : SKILLS LAB.html#tour, #tech, #map */
+  var h = (location.hash || '').replace('#', ''); if (TABS.indexOf(h) > 0) showTab(h);
+})();
+</script>
+</body>
+</html>

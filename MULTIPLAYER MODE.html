@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0808"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@300;400;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/sws.css"><script src="assets/js/sws-boot.js"></script>
+<title data-i18n="mp.title">محاكي المساعد الاجتماعي — اللعب الجماعي</title>
+<style>
+.view[hidden]{display:none!important}
+.view{animation:sw-fade-up .55s var(--ease) both}
+.steps3{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:34px;border:1px solid var(--line-2);background:var(--ink-2)}
+.steps3 li{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-inline-end:1px solid var(--line);font-size:13px;color:var(--paper-2);line-height:1.7}
+.steps3 li:last-child{border-inline-end:0}
+.steps3 b{font-family:var(--f-display);font-size:30px;color:var(--red);line-height:1;font-weight:400}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.room{position:relative;display:flex;flex-direction:column;gap:14px;padding:26px 28px 24px;text-align:start;background:var(--ink-2);border:1px solid var(--line-2);transition:transform .45s var(--ease),border-color .3s,box-shadow .45s}
+.room:hover{transform:translateY(-4px);border-color:var(--line-3);box-shadow:var(--shadow)}
+.room.is-locked{cursor:not-allowed;opacity:.72}.room.is-locked:hover{transform:none;box-shadow:none}
+.room-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cast{display:flex}
+.cast .av{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid var(--ink-2);background:var(--ink-4);margin-inline-end:-12px}
+.cast .av svg,.cast .av .cimg{width:100%;height:100%}
+.room h3{font-size:23px;font-weight:800;line-height:1.3}
+.room p{font-size:13.5px;color:var(--paper-2);line-height:1.85;flex:1}
+.room-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:600}
+.room-foot b{font-family:var(--f-display);font-size:22px;font-weight:400;color:var(--gold);letter-spacing:.04em}
+.mini{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--line-2);font-size:11.5px;font-weight:700;color:var(--paper-2)}
+.mini .i{font-size:13px;color:var(--gold)}
+.mini--ma{background:var(--red);border-color:var(--red);color:var(--on-red)}
+.lockbox{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gold);font-weight:700}
+
+/* préparation */
+.prep{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+.panel{background:var(--ink-2);border:1px solid var(--line-2);padding:26px 28px;position:relative}
+.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(var(--ang),var(--red),transparent)}
+.panel h2{font-size:26px;font-weight:800;line-height:1.3;margin:8px 0 10px}
+.panel>p{font-size:14px;color:var(--paper-2);line-height:1.9}
+.panel h3{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:22px 0 12px}
+html[lang=ar] .panel h3{font-size:14px;letter-spacing:0}
+.roles{display:flex;flex-direction:column;gap:12px}
+.role{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;padding:14px 16px;background:var(--ink-3);border:1px solid var(--line);border-inline-start:3px solid var(--c,var(--gold))}
+.role:nth-child(1){--c:var(--red)}.role:nth-child(2){--c:var(--ok)}.role:nth-child(3){--c:var(--warn)}
+.role .av{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--ink-4);border:1px solid var(--line-2)}
+.role .av svg,.role .av .cimg{width:100%;height:100%}
+.role b{display:block;font-size:15px;font-weight:800}
+.role small{display:block;font-size:12.5px;color:var(--muted);line-height:1.7;margin:2px 0 8px}
+.field{display:block;width:100%;height:38px;padding:0 12px;background:var(--ink-2);border:1px solid var(--line-2);font-size:13px;color:var(--paper);transition:border-color .3s}
+.field:focus{outline:0;border-color:var(--gold)}
+.field::placeholder{color:var(--faint)}
+.tips{display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:var(--paper-2);line-height:1.8}
+.tips li{display:flex;gap:12px}
+.tips .i{flex:none;margin-top:5px;color:var(--gold);font-size:16px}
+.row-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+
+/* séance */
+.session{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:24px;align-items:start}
+.sess-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.sess-top h2{font-size:24px;font-weight:800}
+.sess-step{font-family:var(--f-display);font-size:16px;letter-spacing:.14em;color:var(--gold)}
+.sit{padding:16px 20px;border-inline-start:3px solid var(--ok);background:rgba(95,191,146,.07);font-size:14.5px;line-height:1.95;color:var(--paper)}
+.sit small{display:block;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+html[lang=ar] .sit small{font-size:13px;letter-spacing:0}
+.script{display:flex;flex-direction:column;gap:12px;margin:18px 0}
+.line{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.line .who{display:inline-flex;align-items:center;gap:10px;min-width:150px;padding:6px 12px 6px 6px;background:var(--ink-3);border:1px solid var(--line);font-size:12.5px;font-weight:800;color:var(--c,var(--paper))}
+.line .who i{width:30px;height:30px;border-radius:50%;overflow:hidden;background:var(--ink-4);display:block;flex:none}
+.line .who i svg,.line .who i .cimg{width:100%;height:100%}
+.line .who small{display:block;font-size:10.5px;font-weight:600;color:var(--muted)}
+.line .say{font-size:16px;line-height:1.95;padding-top:4px}
+.line.r0{--c:var(--red-hi)}.line.r1{--c:var(--ok)}.line.r2{--c:var(--warn)}
+.nextbox h3{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-bottom:10px}
+html[lang=ar] .nextbox h3{font-size:14px;letter-spacing:0}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;align-items:flex-start;gap:16px;width:100%;padding:15px 18px;text-align:start;background:var(--ink-3);border:1px solid var(--line-2);font-size:14.5px;line-height:1.75;transition:border-color .3s,background .3s,transform .35s var(--ease)}
+.choice:hover{border-color:var(--paper);background:var(--hover);transform:translateX(calc(4px*var(--dir)))}
+.choice .n{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;margin-top:2px;border:1px solid var(--line-3);font-family:var(--f-display);font-size:15px;color:var(--gold)}
+.endflag{display:flex;align-items:center;gap:12px;padding:16px 20px;border:1px solid var(--gold);color:var(--gold);font-weight:700;font-size:14.5px}
+.endflag .i{font-size:20px}
+.rec{position:sticky;top:96px;text-align:center}
+.mic{position:relative;width:128px;height:128px;margin:6px auto 18px;border-radius:50%;border:2px solid var(--line-3);display:grid;place-items:center;font-size:46px;color:var(--faint);transition:color .3s,border-color .3s}
+.mic.on{color:var(--red-hi);border-color:var(--red)}
+.mic.on::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid var(--red);animation:ping 1.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.9);opacity:.8}to{transform:scale(1.25);opacity:0}}
+.rec h3{font-size:18px;font-weight:800;margin-bottom:2px}
+.rec .time{font-family:var(--f-display);font-size:38px;letter-spacing:.08em;color:var(--paper);direction:ltr}
+.vu{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:34px;margin:12px 0 18px;direction:ltr}
+.vu i{display:block;width:6px;height:4px;background:var(--ink-5);transition:height .08s linear,background .2s}
+.vu.on i{background:var(--red)}
+.rec .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.rec .hint{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.8}
+.warn{margin-top:14px;padding:10px 14px;border:1px solid var(--warn);color:var(--warn);font-size:12.5px;line-height:1.7;text-align:start}
+.legend{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;text-align:start}
+.legend div{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--paper-2)}
+.legend i{width:24px;height:24px;border-radius:50%;overflow:hidden;background:var(--ink-4);display:block;flex:none}
+.legend i svg,.legend i .cimg{width:100%;height:100%}
+.legend b{color:var(--paper)}
+.sess-left{display:flex;flex-direction:column;gap:0;min-width:0}
+.sess-stagewrap{position:relative}
+.sess-left .stage{height:clamp(230px,36vh,330px);border-width:1px 1px 0}
+.sit-chip{position:absolute;z-index:6;top:12px;left:14px;display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);border-radius:14px;pointer-events:none}
+.sit-chip svg{width:14px;height:14px;color:var(--gold)}
+.reader{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:2px 0 6px}
+.reader .btn[disabled]{opacity:.45;pointer-events:none}
+.reader .cnt{margin-inline-start:auto;font-family:var(--f-display);font-size:15px;letter-spacing:.12em;color:var(--muted)}
+.line{position:relative;padding:4px 10px 4px 4px;border-inline-start:2px solid transparent;transition:background .35s,opacity .35s,border-color .35s}
+.line.is-on{background:rgba(212,175,95,.09);border-inline-start-color:var(--gold)}
+.line.is-read{opacity:.62}
+.line.is-on .who{border-color:var(--gold)}
+.line .say{cursor:pointer}
+
+/* résultat */
+.result{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.tier{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;border:1px solid currentColor}
+html[lang=ar] .tier{font-size:15px;letter-spacing:0}
+.tier--excellent,.tier--good{color:var(--ok)}.tier--partial{color:var(--warn)}.tier--fail{color:var(--bad)}
+.tier .i{font-size:16px}
+.audio{margin-top:6px}
+.audio audio{width:100%;margin:10px 0 14px}
+.trail ol{display:flex;flex-direction:column;gap:8px}
+.trail li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:10px 14px;background:var(--ink-3);border:1px solid var(--line);font-size:13.5px;line-height:1.7;color:var(--paper-2)}
+.trail li::before{counter-increment:t;content:counter(t);font-family:var(--f-display);font-size:16px;color:var(--gold);line-height:1.5}
+.trail ol{counter-reset:t}
+.trail .v{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border:1px solid currentColor;white-space:nowrap;margin-top:2px}
+html[lang=ar] .trail .v{font-size:12px;letter-spacing:0}
+.trail .v.good{color:var(--ok)}.trail .v.mixed{color:var(--warn)}.trail .v.poor{color:var(--bad)}
+.sim-note{font-size:12px;color:var(--gold);font-weight:600;line-height:1.7}
+@media (prefers-reduced-motion:reduce){.room,.choice,.vu i,.line{transition:none}.mic.on::after{animation:none}}
+/* ---------- Adaptation : tablette, téléphone, écrans courts ---------- */
+@media (max-width:1000px){
+  .session,.prep,.result{grid-template-columns:minmax(0,1fr)}
+  .rec{position:static}
+  .steps3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps3 li:nth-child(2n){border-inline-end:0}.steps3 li:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media (max-width:700px){
+  .rooms{grid-template-columns:minmax(0,1fr)}
+  .room,.panel{padding:20px}
+  .room h3{font-size:21px}.panel h2{font-size:22px}
+  .line{grid-template-columns:minmax(0,1fr);gap:6px}.line .who{min-width:0}
+  .line .say{font-size:15px}
+  .trail li{grid-template-columns:auto minmax(0,1fr)}.trail .v{grid-column:2;justify-self:start}
+  .sess-top{flex-wrap:wrap;gap:8px}
+  .role{grid-template-columns:52px minmax(0,1fr);gap:12px}.role .av{width:52px;height:52px}
+  .choice{padding:13px 14px;gap:12px;font-size:14px}
+  .reader .cnt{margin-inline-start:0}
+}
+@media (max-width:560px){
+  .steps3{grid-template-columns:minmax(0,1fr)}
+  .steps3 li{border-inline-end:0;border-bottom:1px solid var(--line)}.steps3 li:last-child{border-bottom:0}
+  .rec .time{font-size:32px}.mic{width:104px;height:104px;font-size:38px}
+}
+@media (max-height:560px) and (min-width:700px){
+  .sess-left .stage{height:clamp(150px,34vh,220px)}
+  .rec{position:static}
+}
+
+</style>
+</head>
+<body>
+<script src="assets/js/sws-icons.js"></script><div class="curtain"></div>
+<header class="nav is-solid"><a class="brand" href="index.html" data-nav aria-label="Social Worker Simulator"><svg class="i mark" aria-hidden="true"><use href="#i-logo"/></svg><div><b>SOCIAL WORKER</b><span>SIMULATOR</span></div></a><div class="nav-right"><nav class="links" data-i18n-attr="aria-label:nav.modes"><a href="index.html" data-nav data-i18n="nav.home"></a><a href="TRAINING MODE.html" data-nav data-i18n="nav.training"></a><a href="CAREER MODE.html" data-nav data-i18n="nav.career"></a><a href="MULTIPLAYER MODE.html" data-nav class="is-active" aria-current="page" data-i18n="nav.multi"></a><a href="SKILLS LAB.html" data-nav data-i18n="nav.lab"></a><a href="TOOLS STUDIO.html" data-nav data-i18n="nav.tools"></a><a href="PROFILE.html" data-nav data-i18n="nav.profile"></a></nav><div class="ctl"><div class="seg" role="group" aria-label="Language"><button type="button" class="ar" data-lang="ar" aria-pressed="false" data-sfx="none">ع</button><button type="button" data-lang="fr" aria-pressed="false" data-sfx="none">FR</button><button type="button" data-lang="en" aria-pressed="false" data-sfx="none">EN</button></div><button type="button" class="icon-btn theme-btn" data-theme-btn data-sfx="soft"><svg class="i t-auto" aria-hidden="true"><use href="#i-auto"/></svg><svg class="i t-light" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i t-dark" aria-hidden="true"><use href="#i-moon"/></svg></button><button type="button" class="icon-btn theme-btn" data-open-settings data-sfx="none" data-i18n-attr="aria-label:nav.settings;title:nav.settings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button><a class="pchip" href="PROFILE.html" data-nav data-profile-chip></a><button class="vinyl vinyl--sm" data-vinyl aria-pressed="false" aria-label="Play / pause music" title="Through the open window" data-sfx="none"><span class="vinyl-plinth"></span><span class="vinyl-disc"><span class="vinyl-label"></span></span><span class="vinyl-arm"><span class="vinyl-rod"></span><span class="vinyl-head"></span></span><span class="vinyl-caption">Through the open window</span></button></div></div></header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow" data-i18n="mp.eyebrow">الوضع 03 · لعب الأدوار</p>
+      <h1 style="margin-top:16px"><span>Multiplayer</span> <span class="red">Mode</span></h1>
+      <p class="lead" data-i18n="mp.lead"></p>
+    </div>
+    <div class="pcard" id="pcard"></div>
+  </div>
+
+  <!-- ================= SALON ================= -->
+  <section class="view" id="v-lobby">
+    <ol class="steps3">
+      <li><b>01</b><span data-i18n="mp.how1"></span></li>
+      <li><b>02</b><span data-i18n="mp.how2"></span></li>
+      <li><b>03</b><span data-i18n="mp.how3"></span></li>
+      <li><b>04</b><span data-i18n="mp.how4"></span></li>
+    </ol>
+    <div class="rooms" id="rooms"></div>
+    <p class="sim-note" id="notArL" hidden style="margin-top:22px" data-i18n="common.notAr"></p>
+  </section>
+
+  <!-- ================= PRÉPARATION ================= -->
+  <section class="view" id="v-prep" hidden>
+    <div class="prep">
+      <div class="panel">
+        <span class="eyebrow" id="prepEyebrow"></span>
+        <h2 id="prepTitle"></h2>
+        <p id="prepDesc"></p>
+        <h3 data-i18n="mp.roles">الأدوار</h3>
+        <div class="roles" id="roles"></div>
+        <div class="row-actions">
+          <button type="button" class="btn btn--primary" id="btnStart" data-sfx="open"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="mp.begin">بدء الجلسة</span></button>
+          <button type="button" class="btn btn--ghost" id="btnDoc"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="mp.script">تحميل نص الحوار (Word)</span></button>
+          <button type="button" class="btn btn--ghost" id="btnBackLobby"><svg class="i i--flip" aria-hidden="true"><use href="#i-arrow-right"/></svg><span data-i18n="cr.back">العودة</span></button>
+        </div>
+        <p class="sim-note" id="notArP" hidden style="margin-top:16px" data-i18n="common.notAr"></p>
+      </div>
+      <aside class="panel">
+        <h3 style="margin-top:0" data-i18n="mp.tipsT">قبل أن تبدأ</h3>
+        <ul class="tips">
+          <li><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span data-i18n="mp.tip1"></span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="mp.tip2"></span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-scale"/></svg><span data-i18n="mp.tip3"></span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="mp.tip4"></span></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= SÉANCE ================= -->
+  <section class="view" id="v-session" hidden>
+    <div class="sess-top"><h2 id="sessTitle"></h2><span class="sess-step latin" id="sessStep"></span></div>
+    <div class="session">
+      <div class="sess-left">
+        <div class="sess-stagewrap"><div id="sessStage" role="img" data-i18n-attr="aria-label:cr.stage"></div><span class="sit-chip" id="sessSit" hidden></span></div>
+        <div class="panel" id="sessMain"></div>
+      </div>
+      <aside class="panel rec" id="recPanel">
+        <div class="mic" id="mic"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></div>
+        <h3 id="recState"></h3>
+        <div class="time" id="recTime">00:00</div>
+        <div class="vu" id="vu"></div>
+        <div class="btns">
+          <button type="button" class="btn btn--primary btn--sm" id="btnRec" data-sfx="none"><span></span></button>
+          <button type="button" class="btn btn--ghost btn--sm" id="btnPause" data-sfx="soft" hidden></button>
+        </div>
+        <p class="hint" data-i18n="mp.recHint"></p>
+        <div class="warn" id="recWarn" hidden></div>
+        <div class="legend" id="legend"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= RÉSULTAT ================= -->
+  <section class="view" id="v-result" hidden>
+    <div class="result" id="resultBox"></div>
+  </section>
+</main>
+
+<footer class="credit"><span class="by"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b data-i18n="credit.by">إنشاء: عبد اللطيف فاتح</b></span><span data-i18n="credit.rights">كل حقوق محفوظة 2026 - 2027</span></footer>
+
+<script src="assets/js/sws-core.js"></script><script src="assets/js/sws-i18n.js"></script><script src="assets/js/sws-lang.js"></script><script src="assets/js/sws-theme.js"></script><script src="assets/js/sws-data.js"></script><script src="assets/js/sws-engine.js"></script><script src="assets/js/sws-config.js"></script><script src="assets/js/sws-remote.js"></script><script src="assets/js/sws-charart.js"></script><script src="assets/js/sws-characters.js"></script><script src="assets/js/sws-anim.js"></script><script src="assets/js/sws-audio.js"></script><script src="assets/js/content-ma.js"></script><script src="assets/js/sws-ui.js"></script>
+<script>
+SWS.i18n.add([
+  ['mp.title', 'محاكي المساعد الاجتماعي — اللعب الجماعي', 'Social Worker Simulator — Multijoueur', 'Social Worker Simulator — Multiplayer'],
+  ['mp.eyebrow', 'الوضع 03 · لعب الأدوار', 'Mode 03 · Jeu de rôle', 'Mode 03 · Role-play'],
+  ['mp.lead', 'ثلاثة لاعبين حول جهاز واحد: كل واحد يؤدي دوراً ويقرأ جُمله بصوت عالٍ، واللاعب «المساعد الاجتماعي» يختار القرارات. سجّل الجلسة، وارجع إلى تقرير الكفاءات ونص الحوار.', 'Trois joueurs autour d’un même écran : chacun incarne un rôle et lit ses répliques à voix haute ; le joueur « assistant social » prend les décisions. Enregistrez la séance, puis retrouvez le rapport de compétences et le texte du dialogue.', 'Three players around one screen: each plays a role and reads their lines aloud, while the “social worker” player makes the decisions. Record the session, then review the competency report and the script.'],
+  ['mp.how1', 'اختاروا حالة ووزّعوا الأدوار', 'Choisissez un dossier et répartissez les rôles', 'Pick a case and assign roles'],
+  ['mp.how2', 'اقرأوا الجمل بصوت عالٍ لكل دور', 'Lisez à voix haute les répliques de chaque rôle', 'Read each role’s lines aloud'],
+  ['mp.how3', 'يختار المساعد الاجتماعي القرار الأنسب', 'L’assistant social choisit la décision la plus adaptée', 'The social worker picks the best decision'],
+  ['mp.how4', 'سجّلوا الجلسة وراجعوا التقييم', 'Enregistrez la séance et consultez l’évaluation', 'Record the session and review the assessment'],
+  ['mp.players', '{n} لاعبين', '{n} joueurs', '{n} players'],
+  ['mp.choose', 'اختيار هذه الحالة', 'Choisir ce dossier', 'Choose this case'],
+  ['mp.best', 'أفضل نتيجة', 'Meilleur score', 'Best score'], ['mp.new', 'لم تُلعب بعد', 'Pas encore jouée', 'Not played yet'],
+  ['mp.ma', 'المغرب', 'MAROC', 'MOROCCO'],
+  ['mp.roles', 'الأدوار', 'Rôles', 'Roles'],
+  ['mp.playerName', 'اسم اللاعب (اختياري)', 'Nom du joueur (facultatif)', 'Player name (optional)'],
+  ['mp.begin', 'بدء الجلسة', 'Démarrer la séance', 'Start the session'],
+  ['mp.script', 'تحميل نص الحوار (Word)', 'Télécharger le dialogue (Word)', 'Download the script (Word)'],
+  ['mp.tipsT', 'قبل أن تبدأ', 'Avant de commencer', 'Before you begin'],
+  ['mp.tip1', 'التسجيل اختياري: سيطلب المتصفح إذنك لاستعمال الميكروفون، ولا يُرسَل أي صوت إلى أي خادم.', 'L’enregistrement est facultatif : le navigateur demandera l’accès au micro et aucun son n’est envoyé à un serveur.', 'Recording is optional: the browser will ask for microphone access and no audio is ever sent to a server.'],
+  ['mp.tip2', 'اجلسوا في مكان هادئ، ويفضّل أن يقرأ كل لاعب جُمل دوره بصوت واضح.', 'Installez-vous au calme et lisez chacun vos répliques d’une voix claire.', 'Find a quiet spot and have each player read their lines clearly.'],
+  ['mp.tip3', 'التقييم يخصّ قرارات «المساعد الاجتماعي» فقط، لا سرعة القراءة ولا أداء بقية اللاعبين.', 'L’évaluation porte uniquement sur les décisions de l’« assistant social », jamais sur la rapidité ni sur le jeu des autres.', 'Assessment covers only the “social worker’s” decisions, never speed or the other players’ performance.'],
+  ['mp.tip4', 'التسجيل يبقى في متصفحك حتى تنزّله؛ إن أغلقت الصفحة فُقد.', 'L’enregistrement reste dans votre navigateur jusqu’à son téléchargement ; fermer la page le supprime.', 'The recording stays in your browser until you download it; closing the page discards it.'],
+  ['mp.situation', 'الموقف', 'Situation', 'Situation'],
+  ['mp.step', 'المشهد {n}', 'Scène {n}', 'Scene {n}'],
+  ['mp.next', 'قرار المساعد الاجتماعي', 'Décision de l’assistant social', 'The social worker’s decision'],
+  ['mp.end', 'انتهى السيناريو بناءً على قراراتكم.', 'Le scénario est terminé selon vos décisions.', 'The scenario has ended based on your decisions.'],
+  ['mp.finish', 'إنهاء الجلسة وعرض التقييم', 'Terminer et voir l’évaluation', 'Finish and see the assessment'],
+  ['mp.rec.idle', 'جاهز للتسجيل', 'Prêt à enregistrer', 'Ready to record'], ['mp.rec.on', 'جارٍ التسجيل…', 'Enregistrement en cours…', 'Recording…'],
+  ['mp.rec.paused', 'متوقف مؤقتاً', 'En pause', 'Paused'], ['mp.rec.done', 'تم التسجيل', 'Enregistrement terminé', 'Recording saved'],
+  ['mp.rec.start', 'بدء التسجيل', 'Lancer l’enregistrement', 'Start recording'], ['mp.rec.stop', 'إيقاف التسجيل', 'Arrêter', 'Stop recording'],
+  ['mp.rec.again', 'تسجيل جديد (يستبدل السابق)', 'Nouvel enregistrement (remplace le précédent)', 'New recording (replaces the previous one)'],
+  ['mp.rec.pause', 'إيقاف مؤقت', 'Pause', 'Pause'], ['mp.rec.resume', 'استئناف', 'Reprendre', 'Resume'],
+  ['mp.recHint', 'اضغط «بدء التسجيل» ثم اقرؤوا الجمل بصوت عالٍ. يمكنك إيقافه مؤقتاً في أي لحظة.', 'Lancez l’enregistrement puis lisez les répliques à voix haute. Vous pouvez le mettre en pause à tout moment.', 'Press “Start recording” then read the lines aloud. You can pause at any time.'],
+  ['mp.micDenied', 'تعذّر الوصول إلى الميكروفون. اسمح للمتصفح باستعماله ثم أعد المحاولة.', 'Impossible d’accéder au micro. Autorisez-le dans le navigateur puis réessayez.', 'Could not access the microphone. Allow it in the browser, then try again.'],
+  ['mp.noRec', 'متصفحك لا يدعم التسجيل الصوتي، لكن يمكنكم متابعة الجلسة بدونه.', 'Votre navigateur ne gère pas l’enregistrement audio ; vous pouvez poursuivre sans.', 'Your browser does not support audio recording; you can carry on without it.'],
+  ['mp.live', 'أطراف الجلسة', 'Intervenants', 'Participants'],
+  ['mp.res.title', 'نهاية الجلسة', 'Fin de la séance', 'Session complete'],
+  ['mp.res.audio', 'تسجيل الجلسة', 'Enregistrement de la séance', 'Session recording'],
+  ['mp.res.noaudio', 'لم يُسجَّل صوت في هذه الجلسة.', 'Aucun enregistrement pour cette séance.', 'No audio was recorded for this session.'],
+  ['mp.res.dl', 'تحميل التسجيل', 'Télécharger l’audio', 'Download audio'],
+  ['mp.res.report', 'تقرير المهمة والكفاءات', 'Rapport de mission et compétences', 'Mission & competency report'],
+  ['mp.res.doc', 'تحميل النص الكامل (Word)', 'Télécharger la transcription (Word)', 'Download full transcript (Word)'],
+  ['mp.res.again', 'إعادة الحالة', 'Rejouer ce dossier', 'Replay this case'], ['mp.res.lobby', 'حالة أخرى', 'Autre dossier', 'Another case'],
+  ['mp.res.sub', 'نتيجة التدخل: {t}', 'Issue : {t}', 'Outcome: {t}'],
+  ['mp.res.trail', 'قرارات المساعد الاجتماعي', 'Décisions de l’assistant social', 'Social worker’s decisions'],
+  ['mp.doc.title', 'نص تقمّص الأدوار', 'Texte du jeu de rôle', 'Role-play script'],
+  ['mp.doc.case', 'الحالة', 'Dossier', 'Case'], ['mp.doc.roles', 'الأدوار', 'Rôles', 'Roles'], ['mp.doc.scenes', 'المشاهد', 'Scènes', 'Scenes'],
+  ['mp.doc.choice', 'الخيارات المتاحة', 'Choix possibles', 'Available choices'], ['mp.doc.end', 'نهاية السيناريو', 'Fin du scénario', 'End of scenario'],
+  ['mp.doc.foot', 'أُنشئ بواسطة محاكي المساعد الاجتماعي — عبد اللطيف فاتح', 'Généré par Social Worker Simulator — Abdellatif Fatih', 'Generated by Social Worker Simulator — Abdellatif Fatih'],
+  ['mp.leave', 'التسجيل جارٍ، هل تريد فعلاً مغادرة الصفحة؟', 'Un enregistrement est en cours, quitter la page ?', 'A recording is in progress, leave the page?'],
+  ['mp.rd.next', 'السطر التالي', 'Réplique suivante', 'Next line'], ['mp.rd.start', 'ابدؤوا القراءة', 'Commencer la lecture', 'Start reading'],
+  ['mp.rd.auto', 'قراءة تلقائية', 'Lecture automatique', 'Auto-play'], ['mp.rd.stop', 'إيقاف', 'Arrêter', 'Stop'],
+  ['mp.rd.again', 'من البداية', 'Depuis le début', 'From the start'], ['mp.rd.done', 'انتهى المشهد — اختر القرار', 'Scène terminée — choisissez la décision', 'Scene over — choose the decision'],
+  ['mp.locked', 'تُفتح عند رتبة «{r}»', 'Se débloque au rang « {r} »', 'Unlocks at rank “{r}”']
+]);
+
+(function () {
+  'use strict';
+  var $ = SWS.$, $$ = SWS.$$, esc = SWS.esc, t = SWS.t;
+
+  /* ------------------------------------------------------------------
+     Jeux de rôle d’origine : textes inchangés (arabe)
+     ------------------------------------------------------------------ */
+  var LEGACY = {
+            case1: {
+                title: "نزاع أسري حول الحضانة والتواصل",
+                desc: "عائلة منفصلة. الأب يحاول رؤية ابنه، لكن الأم ترفض بحجة أن الأب يؤثر سلباً على الطفل. المختص الاجتماعي يجب أن يتدخل في الجلسة المشتركة.",
+                roles: [
+                    { name: "المختص الاجتماعي", desc: "مدير الجلسة، يسعى لتهدئة الأوضاع وإيجاد حل توافقي." },
+                    { name: "الأب (خالد)", desc: "غاضب، يشعر بالظلم، ويريد حقه القانوني في رؤية ابنه بأي ثمن." },
+                    { name: "الأم (فاطمة)", desc: "متوترة، تدافع عن طفلها بشراسة، ولا تثق في الأب." }
+                ],
+                nodes: {
+                    start: {
+                        text: "تدخل الأم والأب إلى مكتبك. بمجرد الجلوس، يبدأ الأب بالصراخ متهماً الأم بحرمانه من ابنه، بينما ترد الأم باتهامه بعدم تحمل المسؤولية. الجو مشحون جداً.",
+                        script: `
+<b>[الأب - خالد]:</b> (بصوت مرتفع) لقد سئمت من هذه الألاعيب! مرت ثلاث أسابيع ولم أرَ ابني. هذه جريمة! 
+<b>[الأم - فاطمة]:</b> (مقاطعة) لو كنت أباً حقيقياً وتهتم لمصلحته لما روعته في آخر مرة. أنت لا تأتي إلا لتثير المشاكل!
+<b>[الأب - خالد]:</b> أنا والده! القانون يعطيني الحق، ولن تمنعيني.
+<b>[المختص الاجتماعي]:</b> (يتدخل الآن بناءً على الخيار المختار...)`,
+                        choices: [
+                            { text: "الضرب على الطاولة بقوة وطلب الهدوء التام بحزم مهدداً بإنهاء الجلسة.", next: "strict" },
+                            { text: "التحدث بنبرة هادئة، تذكيرهم بأنهم هنا من أجل مصلحة (أحمد) وليس للحرب.", next: "empathetic" },
+                            { text: "تجاهل الشجار وسؤال الأم مباشرة: لماذا تمنعينه من الرؤية؟", next: "ask_mother" }
+                        ]
+                    },
+                    strict: {
+                        text: "الأسلوب الحازم أسكت الطرفين مؤقتاً، لكنه خلق حاجزاً دفاعياً. الأب جلس مكتوف الأيدي رافضاً الكلام، والأم بدأت تبكي بصمت.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> (بحزم) يكفي! نحن لسنا في الشارع. إذا لم تلتزما بالاحترام سأنهي الجلسة وأكتب تقريراً للقاضي بتعنتكما.
+<b>[الأب - خالد]:</b> (بصوت منخفض وغاضب) اكتب ما تشاء. أنتم دائماً تقفون معها.
+<b>[الأم - فاطمة]:</b> (تبكي بصمت وتمسح دموعها)...
+<b>[المختص الاجتماعي]:</b> (يفكر في الخطوة التالية لسحبهم من الصمت...)`,
+                        choices: [
+                            { text: "توجيه الحديث للأب: أخبرني عن علاقتك بابنك بعيداً عن الخلافات.", next: "father_focus" },
+                            { text: "إنهاء الجلسة فعلياً كما هددت.", next: "fail" }
+                        ]
+                    },
+                    empathetic: {
+                        text: "التذكير بالابن (أحمد) جعل الأم تهدأ قليلاً، وتنهد الأب. لقد نجحت في كسر حدة الغضب وفتح باب للحوار العقلاني.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> (بهدوء) أرجوكم، أنا أتفهم ألمكما. لكننا هنا اليوم لسبب واحد فقط: (أحمد). هو من يدفع ثمن هذا الصراخ. أليس كذلك؟
+<b>[الأم - فاطمة]:</b> (بصوت مهتز) أنا أريد حمايته فقط... هو يعود من عنده عصبياً ولا ينام الليل.
+<b>[الأب - خالد]:</b> (بنبرة أهدأ) هذا غير صحيح. نحن نلعب بلايستيشن ونسهر قليلاً، هذا طبيعي، أنا أفتقده!
+<b>[المختص الاجتماعي]:</b> (يقرر توجيه النقاش نحو الحل...)`,
+                        choices: [
+                            { text: "اقتراح تنظيم جدول مواعيد نوم وأنشطة يلتزم به الأب أثناء الزيارة.", next: "success" },
+                            { text: "اتهام الأب بأنه يفسد نظام الطفل بالبلايستيشن.", next: "fail" }
+                        ]
+                    },
+                    ask_mother: {
+                        text: "السؤال المباشر للأم جعلها تشعر بأنك تهاجمها. اتخذت موقفاً دفاعياً ورفضت التعاون، بينما شعر الأب بالانتصار.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> سيدة فاطمة، دعينا من الصراخ. لماذا تمنعينه من حقه في الرؤية؟
+<b>[الأم - فاطمة]:</b> (بغضب) آه، هكذا إذن؟ أنت تقف في صفه! لا أحد يفهم ما أعانيه. الجلسة انتهت بالنسبة لي!
+<b>[الأب - خالد]:</b> (مبتسماً بشماتة) أرأيت؟ إنها مجنونة ولا يمكن التفاهم معها!`,
+                        choices: [
+                            { text: "الاعتذار للأم ومحاولة تدارك الموقف.", next: "empathetic" },
+                            { text: "السماح لها بالمغادرة وكتابة تقرير ضدها.", next: "fail" }
+                        ]
+                    },
+                    success: {
+                        text: "اتفق الطرفان على ميثاق شرف أُسري يضمن حق الأب في الرؤية، مع التزامه بنظام الطفل. الجلسة انتهت بنجاح وتوافق.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> إذن اتفقنا. الأب سيزوره مرتين أسبوعياً، مع الالتزام بموعد النوم وعدم إعطائه حلويات بعد الثامنة.
+<b>[الأب - خالد]:</b> موافق. المهم أن أراه باستمرار.
+<b>[الأم - فاطمة]:</b> إذا التزم بذلك، فلا مانع لدي أبداً. شكراً لك.`,
+                        choices: [] // Empty choices = End of simulation
+                    },
+                    father_focus: {
+                        text: "بدأ الأب يتحدث بعاطفة عن ابنه، مما جعل الأم تدرك أن نيته حسنة وليست مجرد عناد.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> سيد خالد، أخبرني، ماذا تفعلان عندما يزورك؟
+<b>[الأب - خالد]:</b> نذهب للحديقة، أشتري له الكتب التي يحبها. أنا أعمل طوال الأسبوع من أجله. أنا لست وحشاً كما تصدقه.
+<b>[الأم - فاطمة]:</b> (بصوت خافت) أنا لم أقل أنك وحش... لكني أخاف عليه.`,
+                        choices: [
+                            { text: "استغلال هذه اللحظة العاطفية لوضع قواعد للزيارة المشتركة.", next: "success" }
+                        ]
+                    },
+                    fail: {
+                        text: "انهارت الجلسة تماماً. غادر الأطراف المكتب غاضبين، وستتحول القضية الآن إلى المحكمة مع تعقيدات أكبر وتضرر نفسي للطفل.",
+                        script: `
+<b>[الأم - فاطمة]:</b> أنا مغادرة. لن أضيع وقتي هنا! (تغلق الباب بقوة)
+<b>[الأب - خالد]:</b> سنرى ماذا سيقول القاضي! (يغادر غاضباً)`,
+                        choices: []
+                    }
+                }
+            },
+            case2: {
+                title: "التنمر المدرسي والعزلة",
+                desc: "تلميذ (14 سنة) تراجعت درجاته وأصبح ينعزل. تم استدعاؤه مع والده لمكتب المختص الاجتماعي في المدرسة.",
+                roles: [
+                    { name: "المختص الاجتماعي", desc: "يحاول فهم سبب التراجع وحماية الطالب." },
+                    { name: "الطالب (سامي)", desc: "خائف، صامت، يرفض فضح المتنمرين خوفاً من الانتقام." },
+                    { name: "الأب", desc: "قاسٍ قليلاً، يهتم بالدرجات فقط ويعتقد أن ابنه أصبح كسولاً." }
+                ],
+                nodes: {
+                    start: {
+                        text: "الأب يدخل غاضباً يدفع ابنه أمامه. سامي ينظر للأرض ولا يتحدث. الأب يحمل ورقة درجات ابنه ويلوح بها.",
+                        script: `
+<b>[الأب]:</b> انظر لهذه الدرجات! أعمل ليل نهار لتعليمه وهو يلعب ويضيع وقته. أريدك أن تعاقبه!
+<b>[الطالب - سامي]:</b> (صامت، ينظر لحذائه، ويرتجف قليلاً)
+<b>[الأب]:</b> انطق! أليس لديك لسان؟
+<b>[المختص الاجتماعي]:</b> (يتدخل...)`,
+                        choices: [
+                            { text: "الطلب من الأب الخروج من المكتب للحديث مع سامي على انفراد.", next: "alone_student" },
+                            { text: "مواجهة الأب ومطالبته بعدم الصراخ على ابنه.", next: "confront_father" },
+                            { text: "سؤال سامي مباشرة أمام والده: لماذا تراجعت درجاتك؟", next: "ask_front" }
+                        ]
+                    },
+                    alone_student: {
+                        text: "خرج الأب على مضض. سامي يبدو مرتاحاً قليلاً لكنه ما زال خائفاً من الحديث.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> حسناً سامي، نحن بمفردنا الآن. لا أحد سيؤذيك هنا. ماذا يحدث؟
+<b>[الطالب - سامي]:</b> (بتردد) لا شيء... أنا فقط لم أعد أحب المدرسة. الدروس صعبة.
+<b>[المختص الاجتماعي]:</b> (يلاحظ كدمة صغيرة على معصم سامي...)`,
+                        choices: [
+                            { text: "الضغط عليه وإخباره أنك تعرف أنه يتعرض للضرب ويجب أن يعترف.", next: "force_confess" },
+                            { text: "تجاهل الكدمة والحديث عن هواياته لكسر الجليد وبناء الثقة.", next: "icebreak" }
+                        ]
+                    },
+                    confront_father: {
+                        text: "الأب اعتبر كلامك إهانة لأسلوب تربيته، وتفاقمت المشكلة. غادر المدرسة غاضباً وسحب ملف ابنه.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> سيدي، هذا الأسلوب مدمر. أنت سبب مشكلته!
+<b>[الأب]:</b> أنت ستعلمني كيف أربي ابني؟ لن أتركه في هذه المدرسة دقيقة واحدة!
+<b>[الطالب - سامي]:</b> (يبكي بخوف)`,
+                        choices: [] // Fail
+                    },
+                    ask_front: {
+                        text: "خوف سامي من والده منعه من قول الحقيقة. اختلق كذبة واستمرت المشكلة الأساسية.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> سامي، لماذا درجاتك سيئة؟
+<b>[الطالب - سامي]:</b> (ينظر لوالده برعب) أنا... أنا ألعب بالألعاب كثيراً. سأتوقف.
+<b>[الأب]:</b> أرأيت؟ إنه مهمل! سأحرمه من كل شيء.`,
+                        choices: [] // Fail
+                    },
+                    icebreak: {
+                        text: "الحديث عن الهوايات جعل سامي يسترخي. بعد دقائق، انهار باكياً واعترف بتعرضه للتنمر اليومي وسرقة مصروفه.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> سمعت أنك تحب الرسم. هل ما زلت ترسم؟
+<b>[الطالب - سامي]:</b> (يتنهد ويبدأ بالبكاء) لقد مزقوا دفتري... طلاب الصف التاسع يضربونني يومياً ويأخذون مالي. هددوني إن أخبرت أحداً!
+<b>[المختص الاجتماعي]:</b> (يجب أن يتصرف بحكمة الآن...)`,
+                        choices: [
+                            { text: "طمأنته بالسرية التامة، والتنسيق مع الإدارة لمعاقبة المتنمرين بدون ذكر اسمه.", next: "success" }
+                        ]
+                    },
+                    force_confess: {
+                        text: "الضغط جعل سامي يغلق على نفسه تماماً. اعتبرك مصدر تهديد كالمتنمرين.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> من ضربك على يدك؟ انطق فوراً وإلا سأستدعي الشرطة!
+<b>[الطالب - سامي]:</b> (بذعر) لا أحد! سقطت على الدرج. أريد العودة للمنزل!`,
+                        choices: []
+                    },
+                    success: {
+                        text: "تم حل المشكلة بذكاء. الإدارة اتخذت إجراءات صارمة ضد المتنمرين بكاميرات المراقبة، وعادت ثقة سامي بنفسه وتحسنت درجاته.",
+                        script: `
+<b>[المختص الاجتماعي]:</b> أنت لست وحدك، أنا فخور بشجاعتك. لن يعرفوا أنك من أخبرني.
+<b>[الطالب - سامي]:</b> شكراً لك... كنت أظن أنه لا مفر.`,
+                        choices: []
+                    }
+                }
+            }
+        };
+
+  var T = function (ar, fr, en) { return { ar: ar, fr: fr, en: en }; };
+  /* fiches traduites des deux jeux de rôle d’origine */
+  var LMETA = {
+    case1: { id: 'mp_case1', inst: 'quartier', title: T('نزاع أسري حول الحضانة والتواصل', 'Conflit familial sur la garde et le droit de visite', 'Family Conflict over Custody and Contact'),
+      desc: T(null, 'Famille séparée : le père veut voir son fils, mais la mère refuse, estimant qu’il a une influence négative. L’assistant social doit intervenir pour trouver un terrain d’entente.', 'A separated family: the father wants to see his son, but the mother refuses, arguing he has a negative influence. The social worker must step in to find common ground.'),
+      roles: [{ char: 'sw_m1', n: T(null, 'L’assistant social', 'The social worker'), d: T(null, 'Anime la séance et cherche une solution consensuelle.', 'Runs the session and seeks a consensual solution.') },
+              { char: 'fam_father', n: T(null, 'Le père (Khaled)', 'The father (Khaled)'), d: T(null, 'En colère, se sent lésé et veut son droit de visite à tout prix.', 'Angry, feels wronged and wants his visiting right at any cost.') },
+              { char: 'fam_mother', n: T(null, 'La mère (Fatima)', 'The mother (Fatima)'), d: T(null, 'Tendue, défend farouchement son enfant et ne fait pas confiance au père.', 'Tense, fiercely protects her child and doesn’t trust the father.') }] },
+    case2: { id: 'mp_case2', inst: 'ecole', title: T('التنمر المدرسي والعزلة', 'Harcèlement scolaire et isolement', 'School Bullying and Isolation'),
+      desc: T(null, 'Un élève de 14 ans voit ses notes chuter et s’isole ; il est convoqué avec son père chez l’assistant social de l’école.', 'A 14-year-old pupil’s grades drop and he withdraws; he is called in with his father to the school social worker.'),
+      roles: [{ char: 'sw_f1', n: T(null, 'L’assistant social', 'The social worker'), d: T(null, 'Cherche à comprendre la baisse des notes et à protéger l’élève.', 'Tries to understand the drop in grades and protect the pupil.') },
+              { char: 'kid_boy', n: T(null, 'L’élève (Sami)', 'The pupil (Sami)'), d: T(null, 'Effrayé et silencieux, il refuse de dénoncer ses harceleurs par peur des représailles.', 'Frightened and silent, he refuses to name his bullies for fear of retaliation.') },
+              { char: 'fam_father', n: T(null, 'Le père', 'The father'), d: T(null, 'Plutôt dur, ne s’intéresse qu’aux notes et pense que son fils est devenu paresseux.', 'Rather harsh, cares only about grades and thinks his son has become lazy.') }] }
+  };
+  /* annotation de compétences : « étape:indice du choix » → tags */
+  var ANN = {
+    case1: { 'start:0': 'ethics- communication-- listening-', 'start:1': 'communication++ listening++ ethics+', 'start:2': 'listening- assessment- communication-',
+             'strict:0': 'listening+ assessment+ communication+', 'strict:1': 'ethics-- planning-- assessment-',
+             'empathetic:0': 'planning++ assessment+ problemsolving+', 'empathetic:1': 'ethics-- communication-- listening-',
+             'ask_mother:0': 'communication+ ethics+ listening+', 'ask_mother:1': 'ethics-- confidentiality- assessment-',
+             'father_focus:0': 'planning++ problemsolving+ communication+' },
+    case2: { 'start:0': 'confidentiality+ listening+ assessment+', 'start:1': 'communication-- ethics- listening-', 'start:2': 'confidentiality-- assessment- listening-',
+             'alone_student:0': 'listening-- communication-- autonomy-', 'alone_student:1': 'listening++ communication+ assessment+',
+             'icebreak:0': 'confidentiality++ coordination++ planning+' }
+  };
+  var LOUT = { case1: { success: 100, fail: 10 }, case2: { success: 100, confront_father: 10, ask_front: 15, force_confess: 10 } };
+
+  /* ---------- registre unifié ---------- */
+  function norm(s) { return String(s || '').replace(/[()\-–—:\[\]]/g, ' ').trim().split(/\s+/)[0]; }
+  var CASES = [];
+  SWS.content.multiplayer.forEach(function (c) { CASES.push({ id: c.id, legacy: false, inst: c.inst, title: c.title, desc: c.desc, roles: c.roles.map(function (r) { return { char: r.char, n: r.name, d: r.desc }; }), nodes: c.nodes, ma: true }); });
+  Object.keys(LEGACY).forEach(function (k) {
+    var m = LMETA[k], g = LEGACY[k]; if (!m) return;
+    CASES.push({ id: m.id, key: k, legacy: true, inst: m.inst, title: { ar: g.title, fr: m.title.fr, en: m.title.en }, desc: { ar: g.desc, fr: m.desc.fr, en: m.desc.en },
+      roles: g.roles.map(function (r, i) { return { char: m.roles[i].char, n: { ar: r.name, fr: m.roles[i].n.fr, en: m.roles[i].n.en }, d: { ar: r.desc, fr: m.roles[i].d.fr, en: m.roles[i].d.en } }; }), nodes: g.nodes });
+  });
+  var BYID = {}; CASES.forEach(function (c) { BYID[c.id] = c; });
+
+  function roleIdx(cs, label) { var f = norm(label); for (var i = 0; i < cs.roles.length; i++) { if (norm(SWS.L(cs.roles[i].n)) === f || norm(cs.roles[i].n.ar) === f) return i; } return -1; }
+  function getNode(cs, key) {
+    var n = cs.nodes[key]; if (!n) return null;
+    var script = [], choices = [], out;
+    if (!cs.legacy) {
+      script = (n.script || []).map(function (l) { return { r: l[0], text: SWS.L(l[1]) }; });
+      choices = (n.choices || []).map(function (c) { return { text: SWS.L(c.text), next: c.next, tags: c.tags }; });
+      out = n.out;
+      return { text: SWS.L(n.text), script: script, choices: choices, out: out };
+    }
+    String(n.script || '').split('\n').forEach(function (ln) {
+      ln = ln.trim(); if (!ln) return;
+      var m = /^<b>\[(.*?)\]:?<\/b>:?\s*([\s\S]*)$/.exec(ln);
+      if (m) script.push({ r: roleIdx(cs, m[1]), label: m[1], text: m[2].replace(/<[^>]+>/g, '') }); else script.push({ r: -1, label: '', text: ln.replace(/<[^>]+>/g, '') });
+    });
+    (n.choices || []).forEach(function (c, i) { choices.push({ text: c.text, next: c.next, tags: (ANN[cs.key] || {})[key + ':' + i] || '' }); });
+    return { text: n.text, script: script, choices: choices, out: (LOUT[cs.key] || {})[key] };
+  }
+  function netOf(tags) { return SWS.engine.parseTags(tags).reduce(function (a, o) { return a + o.w; }, 0); }
+
+  /* ---------- état ---------- */
+  var S = { cs: null, names: [], key: 'start', n: 1, obs: [], trail: [], done: false, res: null, out: null, runId: null, view: 'lobby', secs: 0 };
+  var rec = { stream: null, mr: null, chunks: [], url: null, mime: '', ext: 'webm', t0: 0, acc: 0, timer: null, state: 'idle', ctx: null, raf: 0, warn: '' };
+
+  function show(v) { if (v !== 'session') { if (typeof stopAuto === 'function') stopAuto(); if (stage) { stage.destroy(); stage = null; } } S.view = v; ['lobby', 'prep', 'session', 'result'].forEach(function (x) { $('#v-' + x).hidden = x !== v; }); scrollTo({ top: 0 }); }
+
+  /* ---------- carte joueur ---------- */
+  function paintPlayer() {
+    var p = SWS.engine.profile(), r = SWS.engine.rankFor(p.xp), done = Object.keys(p.missions).filter(function (k) { return p.missions[k].best; }).length;
+    $('#pcard').innerHTML = SWS.chars.avatar(p.avatar, p.deco, 58) +
+      '<b>' + esc(p.name || t('prof.unnamed')) + '</b><span class="rank"><span class="rank-ico">' + (r.index + 1) + '</span>' + esc(t(r.key)) + '</span>' +
+      '<div class="xpbar"><i style="width:' + Math.round(r.progress * 100) + '%"></i></div>' +
+      '<small><span><b class="num">' + SWS.fmtNum(p.xp) + '</b> XP · <b class="num">' + done + '</b> ' + esc(t('cr.pc.missions')) + '</span><span>' + (r.next == null ? esc(t('mc.maxRank')) : esc(t('cr.pc.next', { n: r.toNext }))) + '</span></small>';
+  }
+
+  /* ---------- salon ---------- */
+  function paintLobby() {
+    var p = SWS.engine.profile();
+    $('#rooms').innerHTML = CASES.map(function (cs) {
+      var lock = SWS.engine.isUnlocked(cs.id), best = p.missions[cs.id] && p.missions[cs.id].best;
+      return '<button type="button" class="room' + (lock.unlocked ? '' : ' is-locked') + '" data-case="' + cs.id + '" data-sfx="none" aria-disabled="' + (!lock.unlocked) + '">' +
+        '<div class="room-top"><div class="cast">' + cs.roles.map(function (r) { return '<span class="av">' + SWS.chars.portrait(r.char, 'neutral', { frame: 'face' }) + '</span>'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">' + (cs.ma ? '<span class="mini mini--ma">' + esc(t('mp.ma')) + '</span>' : '') +
+        (SWS.content.theme(cs.id) ? '<span class="mini">' + SWS.icon(SWS.art.situation(SWS.content.theme(cs.id)).icon) + esc(SWS.art.situation(SWS.content.theme(cs.id)).label) + '</span>' : '') +
+        '<span class="mini">' + SWS.icon('users') + esc(t('mp.players', { n: cs.roles.length })) + '</span></div></div>' +
+        '<h3>' + esc(SWS.L(cs.title)) + '</h3><p>' + esc(SWS.L(cs.desc)) + '</p>' +
+        '<div class="room-foot">' + (lock.unlocked ? '<span>' + esc(t(best ? 'mp.best' : 'mp.new')) + (best ? ' · <b>' + best.score + '%</b>' : '') + '</span><span class="mini">' + SWS.icon('arrow-right', 'i--flip') + esc(t('mp.choose')) + '</span>'
+          : '<span class="lockbox">' + SWS.icon('lock') + esc(t('mp.locked', { r: t('rank.' + lock.rank) })) + '</span>') + '</div></button>';
+    }).join('');
+    $('#notArL').hidden = !(SWS.i18n.lang !== 'ar' && CASES.some(function (c) { return c.legacy; }));
+  }
+  $('#rooms').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-case]'); if (!b) return;
+    var id = b.getAttribute('data-case'), lock = SWS.engine.isUnlocked(id);
+    if (!lock.unlocked) { SWS.sfx.bad(); SWS.ui.toast({ icon: 'lock', title: t('cr.lockedToast'), text: t('cr.lockedText', { n: SWS.fmtNum(lock.missing), r: t('rank.' + lock.rank) }) }); return; }
+    openPrep(id);
+  });
+
+  /* ---------- préparation ---------- */
+  function openPrep(id) {
+    S.cs = BYID[id]; S.names = S.cs.roles.map(function () { return ''; });
+    paintPrep(); show('prep');
+  }
+  function paintPrep() {
+    var cs = S.cs; if (!cs) return;
+    $('#prepEyebrow').textContent = t('nav.multi') + ' · ' + t('inst.' + cs.inst);
+    $('#prepTitle').textContent = SWS.L(cs.title); $('#prepDesc').textContent = SWS.L(cs.desc);
+    $('#roles').innerHTML = cs.roles.map(function (r, i) {
+      return '<div class="role"><span class="av">' + SWS.chars.portrait(r.char, i === 0 ? 'listening' : 'neutral', { frame: 'face' }) + '</span><div><b>' + esc(SWS.L(r.n)) + '</b><small>' + esc(SWS.L(r.d)) + '</small>' +
+        '<input class="field" data-name="' + i + '" maxlength="24" value="' + esc(S.names[i]) + '" placeholder="' + esc(t('mp.playerName')) + '" autocomplete="off"></div></div>';
+    }).join('');
+    $('#notArP').hidden = !(cs.legacy && SWS.i18n.lang !== 'ar');
+  }
+  $('#roles').addEventListener('input', function (e) { var i = e.target.getAttribute && e.target.getAttribute('data-name'); if (i != null) S.names[+i] = e.target.value; });
+  $('#btnBackLobby').addEventListener('click', function () { show('lobby'); });
+  $('#btnStart').addEventListener('click', startSession);
+  $('#btnDoc').addEventListener('click', function () { downloadDoc(false); });
+
+  /* ---------- séance ---------- */
+  function who(cs, i) { return i >= 0 && cs.roles[i] ? (S.names[i] ? S.names[i] + ' · ' : '') + SWS.L(cs.roles[i].n) : ''; }
+  /* ----- scène : un acteur par rôle, un seul s'anime à la fois (celui dont la réplique est lue) ----- */
+  var RMOOD = { mp_ma1: ['neutral', 'worried', 'sad'], mp_ma2: ['neutral', 'neutral', 'worried'], mp_case1: ['neutral', 'angry', 'worried'], mp_case2: ['neutral', 'sad', 'neutral'] };
+  var stage = null, autoT = 0;
+  function roleName(i) { return S.names[i] ? S.names[i] : SWS.L(S.cs.roles[i].n); }
+  function roleSub(i) { return S.names[i] ? SWS.L(S.cs.roles[i].n) : ''; }
+  function buildStage() {
+    var cs = S.cs, th = SWS.content.theme(cs.id), host = $('#sessStage');
+    if (stage) stage.destroy();
+    stage = SWS.stage.create(host, { theme: th, frame: 'bust', cast: cs.roles.map(function (r, i) {
+      return { key: 'r' + i, id: r.char, name: roleName(i), role: roleSub(i), mood: (RMOOD[cs.id] || [])[i] || 'neutral', pose: i === 0 ? null : th };
+    }) });
+    var s = th && SWS.art.situation(th), chip = $('#sessSit');
+    chip.hidden = !s; if (s) chip.innerHTML = SWS.icon(s.icon) + '<span>' + esc(s.label) + '</span>';
+    stage.enterAll(240);
+  }
+  function retag() {
+    if (!stage || !S.cs) return;
+    S.cs.roles.forEach(function (r, i) { var tg = $('.st-actor[data-key=r' + i + '] .st-tag', $('#sessStage')); if (!tg) return; tg.querySelector('b').textContent = roleName(i); var sm = tg.querySelector('small'); if (sm) sm.textContent = roleSub(i); });
+    var th = SWS.content.theme(S.cs.id), s = th && SWS.art.situation(th); if (s) $('#sessSit').innerHTML = SWS.icon(s.icon) + '<span>' + esc(s.label) + '</span>';
+  }
+  function stopAuto() { clearTimeout(autoT); autoT = 0; S.auto = false; var b = $('#rdAuto'); if (b) { b.classList.remove('is-on'); $('span', b).textContent = t('mp.rd.auto'); } }
+  function markLines() {
+    $$('.line').forEach(function (el, i) { el.classList.toggle('is-on', i === S.li); el.classList.toggle('is-read', i < S.li || S.li >= $$('.line').length); });
+    var tot = $$('.line').length, nb = $('#rdNext'); if (!nb) return;
+    $('.cnt', $('#reader')).textContent = Math.max(0, Math.min(S.li + 1, tot)) + ' / ' + tot;
+    $('span', nb).textContent = t(S.li < 0 ? 'mp.rd.start' : 'mp.rd.next'); nb.disabled = S.li >= tot;
+  }
+  /* lit la réplique i : l'acteur correspondant parle (durée ∝ texte), les autres l'écoutent en le regardant */
+  function readLine(i, quiet) {
+    var n = getNode(S.cs, S.key), l = n && n.script[i]; if (!l) return 0;
+    S.li = i; markLines();
+    var el = $$('.line')[i]; if (el && !quiet) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    var ms = SWS.anim.talkMs(l.text);
+    if (stage) { if (l.r >= 0) stage.say('r' + l.r, null, { ms: ms }); else stage.rest(); }
+    return ms;
+  }
+  function nextLine() {
+    var tot = $$('.line').length; if (S.li >= tot) return 0;
+    if (S.li + 1 >= tot) { S.li = tot; markLines(); if (stage) stage.rest(); stopAuto(); var nb = $('.nextbox, .endflag'); if (nb) nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return 0; }
+    return readLine(S.li + 1);
+  }
+  function autoStep() { var ms = nextLine(); if (S.auto && ms) autoT = setTimeout(autoStep, ms + 900); else stopAuto(); }
+  /* réaction des personnages à la qualité de la décision du travailleur social */
+  function reactTo(net) {
+    if (!stage) return; var base = RMOOD[S.cs.id] || [];
+    S.cs.roles.forEach(function (r, i) {
+      if (i === 0) return; var b = base[i] || 'neutral';
+      stage.mood('r' + i, net >= 3 ? 'reassuring' : net <= -2 ? (b === 'angry' ? 'angry' : 'sad') : b);
+    });
+  }
+  function startSession() {
+    var cs = S.cs;
+    S.key = 'start'; S.n = 1; S.obs = []; S.trail = []; S.done = false; S.res = null; S.out = null; S.li = -1; S.runId = 'mp_' + cs.id + '_' + Date.now().toString(36);
+    resetRec(); show('session'); buildStage(); paintSession(); SWS.sfx.open();
+  }
+  function paintSession() {
+    var cs = S.cs, n = getNode(cs, S.key); if (!n) return;
+    $('#sessTitle').textContent = SWS.L(cs.title);
+    $('#sessStep').textContent = t('mp.step', { n: S.n });
+    S.li = typeof S.li === 'number' ? S.li : -1;
+    var h = '<div class="sit"><small>' + esc(t('mp.situation')) + '</small>' + esc(n.text) + '</div><div class="script">' +
+      n.script.map(function (l, k) {
+        var i = l.r, lbl = i >= 0 ? who(cs, i) : (l.label || '');
+        var av = i >= 0 ? '<i>' + SWS.chars.portrait(cs.roles[i].char, 'neutral', { frame: 'face' }) + '</i>' : '';
+        return '<div class="line r' + Math.max(i, 0) + '" data-l="' + k + '"><span class="who">' + av + '<span>' + esc(lbl || '—') + '</span></span><p class="say">' + esc(l.text) + '</p></div>';
+      }).join('') + '</div>';
+    if (n.choices.length) {
+      h += '<div class="nextbox"><h3>' + esc(t('mp.next')) + '</h3><div class="choices">' + n.choices.map(function (c, i) {
+        return '<button type="button" class="choice" data-i="' + i + '" data-sfx="soft"><span class="n">' + (i + 1) + '</span><span>' + esc(c.text) + '</span></button>'; }).join('') + '</div></div>';
+    } else {
+      if (stage) { var tr = SWS.content.tier(typeof n.out === 'number' ? n.out : 50), good = tr === 'excellent' || tr === 'good';
+        S.cs.roles.forEach(function (r, i) { stage.mood('r' + i, good ? 'happy' : tr === 'fail' ? (i === 0 ? 'worried' : 'sad') : 'neutral'); });
+        stage.react('r' + 0, good ? 'happy' : 'idle'); }
+      h += '<div class="endflag">' + SWS.icon('flag') + '<span>' + esc(t('mp.end')) + '</span></div><div class="row-actions"><button type="button" class="btn btn--primary" id="btnFinish" data-sfx="open">' + SWS.icon('clipboard') + '<span>' + esc(t('mp.finish')) + '</span></button></div>';
+    }
+    if (n.script.length) h = h.replace('<div class="script">', '<div class="reader" id="reader"><button type="button" class="btn btn--primary btn--sm" id="rdNext" data-sfx="soft">' + SWS.icon('play') + '<span></span></button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" id="rdAuto" data-sfx="soft">' + SWS.icon('clock') + '<span></span></button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" id="rdAgain" data-sfx="soft">' + SWS.icon('rotate') + '<span></span></button><span class="cnt latin"></span></div><div class="script">');
+    $('#sessMain').innerHTML = h;
+    if ($('#reader')) { $('span', $('#rdAuto')).textContent = t(S.auto ? 'mp.rd.stop' : 'mp.rd.auto'); $('span', $('#rdAgain')).textContent = t('mp.rd.again'); markLines(); }
+    $('#legend').innerHTML = '<small class="sim-note" style="display:block;margin-bottom:2px">' + esc(t('mp.live')) + '</small>' + cs.roles.map(function (r, i) {
+      return '<div><i>' + SWS.chars.portrait(r.char, 'neutral', { frame: 'face' }) + '</i><span>' + (S.names[i] ? '<b>' + esc(S.names[i]) + '</b> · ' : '') + esc(SWS.L(r.n)) + '</span></div>'; }).join('');
+    paintRec();
+  }
+  $('#sessMain').addEventListener('click', function (e) {
+    var c = e.target.closest('.choice');
+    if (c) { choose(+c.getAttribute('data-i')); return; }
+    if (e.target.closest('#btnFinish')) { finish(); return; }
+    if (e.target.closest('#rdNext')) { stopAuto(); if (S.li < 0 || S.li < $$('.line').length) { var ms = nextLine(); } return; }
+    if (e.target.closest('#rdAuto')) {
+      if (S.auto) { stopAuto(); return; }
+      S.auto = true; var b = $('#rdAuto'); b.classList.add('is-on'); $('span', b).textContent = t('mp.rd.stop');
+      if (S.li >= $$('.line').length) { S.li = -1; markLines(); }
+      autoStep(); return;
+    }
+    if (e.target.closest('#rdAgain')) { stopAuto(); S.li = -1; markLines(); if (stage) stage.rest(); return; }
+    var ln = e.target.closest('.line .say'); if (ln) { stopAuto(); readLine(+ln.parentNode.getAttribute('data-l'), true); }
+  });
+  function choose(i) {
+    var n = getNode(S.cs, S.key), c = n && n.choices[i]; if (!c) return;
+    S.obs = S.obs.concat(SWS.engine.parseTags(c.tags)); S.trail.push({ text: c.text, net: netOf(c.tags) });
+    S.key = c.next; S.n++; S.li = -1; stopAuto(); reactTo(netOf(c.tags));
+    if (stage) stage.rest();
+    paintSession(); $('#sessMain').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  addEventListener('keydown', function (e) {
+    if (S.view !== 'session' || e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test((e.target.tagName || ''))) return;
+    var n = parseInt(e.key, 10); if (n >= 1 && n <= 9) { var b = $$('.choice')[n - 1]; if (b) b.click(); }
+  });
+
+  /* ---------- enregistrement audio ---------- */
+  var BARS = 14;
+  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function secs() { return rec.acc + (rec.state === 'recording' ? Math.floor((Date.now() - rec.t0) / 1000) : 0); }
+  function pickMime() {
+    var list = [['audio/webm;codecs=opus', 'webm'], ['audio/webm', 'webm'], ['audio/mp4', 'm4a'], ['audio/ogg;codecs=opus', 'ogg']];
+    for (var i = 0; i < list.length; i++) { try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(list[i][0])) return { mime: list[i][0], ext: list[i][1] }; } catch (e) {} }
+    return { mime: '', ext: 'webm' };
+  }
+  function paintRec() {
+    var st = rec.state, mic = $('#mic'), btn = $('#btnRec'), pb = $('#btnPause');
+    mic.classList.toggle('on', st === 'recording'); $('#vu').classList.toggle('on', st === 'recording');
+    $('#recState').textContent = t(st === 'recording' ? 'mp.rec.on' : st === 'paused' ? 'mp.rec.paused' : st === 'done' ? 'mp.rec.done' : 'mp.rec.idle');
+    $('#recTime').textContent = fmt(secs());
+    $('span', btn).textContent = t(st === 'recording' || st === 'paused' ? 'mp.rec.stop' : st === 'done' ? 'mp.rec.again' : 'mp.rec.start');
+    pb.hidden = !(st === 'recording' || st === 'paused'); pb.textContent = t(st === 'paused' ? 'mp.rec.resume' : 'mp.rec.pause');
+    var w = $('#recWarn'); w.hidden = !rec.warn; w.textContent = rec.warn;
+    if (!$('#vu').children.length) $('#vu').innerHTML = new Array(BARS + 1).join('<i></i>');
+  }
+  function meterStart(stream) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      rec.ctx = new AC(); var an = rec.ctx.createAnalyser(); an.fftSize = 256; rec.ctx.createMediaStreamSource(stream).connect(an);
+      var buf = new Uint8Array(an.frequencyBinCount), bars = $$('#vu i');
+      (function tick() {
+        rec.raf = requestAnimationFrame(tick);
+        if (rec.state !== 'recording') { bars.forEach(function (b) { b.style.height = '4px'; }); return; }
+        an.getByteFrequencyData(buf);
+        var per = Math.floor(buf.length * 0.6 / BARS);
+        bars.forEach(function (b, i) { var s = 0; for (var k = 0; k < per; k++) s += buf[i * per + k]; b.style.height = Math.max(4, Math.round(s / per / 255 * 34)) + 'px'; });
+        $('#recTime').textContent = fmt(secs());
+      })();
+    } catch (e) { /* le compteur de niveau est un confort : on continue sans */ }
+  }
+  function meterStop() { cancelAnimationFrame(rec.raf); rec.raf = 0; if (rec.ctx) { try { rec.ctx.close(); } catch (e) {} rec.ctx = null; } $$('#vu i').forEach(function (b) { b.style.height = '4px'; }); }
+  function releaseMic() { if (rec.stream) { rec.stream.getTracks().forEach(function (tr) { tr.stop(); }); rec.stream = null; } meterStop(); }
+  function resetRec() {
+    if (rec.mr && rec.mr.state !== 'inactive') { try { rec.mr.onstop = null; rec.mr.stop(); } catch (e) {} }
+    releaseMic(); if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = null; }
+    rec.chunks = []; rec.acc = 0; rec.state = 'idle'; rec.warn = ''; rec.mr = null;
+  }
+  async function startRec() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { rec.warn = t('mp.noRec'); paintRec(); return; }
+    if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = null; }
+    rec.chunks = []; rec.acc = 0; rec.warn = '';
+    try { rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { rec.warn = t('mp.micDenied'); paintRec(); return; }
+    var pm = pickMime(); rec.mime = pm.mime; rec.ext = pm.ext;
+    try { rec.mr = pm.mime ? new MediaRecorder(rec.stream, { mimeType: pm.mime }) : new MediaRecorder(rec.stream); }
+    catch (e) { releaseMic(); rec.warn = t('mp.noRec'); paintRec(); return; }
+    rec.mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
+    rec.mr.start(1000); rec.t0 = Date.now(); rec.state = 'recording'; meterStart(rec.stream); paintRec();
+  }
+  /* Arrête l’enregistrement et ne rend la main qu’une fois le fichier prêt (évite la course avec « onstop ») */
+  function stopRec() {
+    return new Promise(function (resolve) {
+      var mr = rec.mr;
+      if (!mr || mr.state === 'inactive') { resolve(); return; }
+      if (rec.state === 'recording') rec.acc = secs();
+      mr.onstop = function () {
+        var type = mr.mimeType || rec.mime || 'audio/webm';
+        if (rec.chunks.length) rec.url = URL.createObjectURL(new Blob(rec.chunks, { type: type }));
+        rec.ext = /mp4/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : 'webm';
+        releaseMic(); rec.state = rec.url ? 'done' : 'idle'; paintRec(); resolve();
+      };
+      try { mr.stop(); } catch (e) { releaseMic(); rec.state = 'idle'; paintRec(); resolve(); }
+    });
+  }
+  $('#btnRec').addEventListener('click', function () {
+    SWS.ensureCtx(); SWS.sfx.soft();
+    if (rec.state === 'recording' || rec.state === 'paused') stopRec(); else startRec();
+  });
+  $('#btnPause').addEventListener('click', function () {
+    if (!rec.mr) return;
+    if (rec.state === 'recording') { rec.mr.pause(); rec.acc = secs(); rec.state = 'paused'; }
+    else if (rec.state === 'paused') { rec.mr.resume(); rec.t0 = Date.now(); rec.state = 'recording'; }
+    paintRec();
+  });
+  addEventListener('beforeunload', function (e) { if (rec.state === 'recording' || rec.state === 'paused') { e.preventDefault(); e.returnValue = t('mp.leave'); } });
+
+  /* ---------- fin de séance et résultat ---------- */
+  async function finish() {
+    if (S.done) return;
+    await stopRec();
+    var n = getNode(S.cs, S.key), out = typeof n.out === 'number' ? n.out : 50;
+    S.done = true; S.out = out;
+    S.res = SWS.engine.completeMission({ id: S.cs.id, kind: 'multiplayer', obs: S.obs, outcome: out, runId: S.runId });
+    paintPlayer();
+    var tier = SWS.content.tier(out);
+    (tier === 'excellent' || tier === 'good') ? SWS.sfx.good() : tier === 'fail' ? SWS.sfx.bad() : SWS.sfx.soft();
+    paintResult(); show('result');
+  }
+  function paintResult() {
+    var cs = S.cs, n = getNode(cs, S.key), tier = SWS.content.tier(S.out);
+    var h = '<div class="panel"><span class="eyebrow">' + esc(t('mp.res.title')) + '</span><h2>' + esc(SWS.L(cs.title)) + '</h2>' +
+      '<span class="tier tier--' + tier + '">' + SWS.icon(tier === 'fail' ? 'alert' : 'check') + esc(t('cr.tier.' + tier)) + '</span>' +
+      '<p style="margin-top:16px">' + esc(n.text) + '</p>' +
+      '<div class="audio"><h3>' + esc(t('mp.res.audio')) + '</h3>' + (rec.url
+        ? '<audio controls src="' + rec.url + '"></audio><a class="btn btn--ghost btn--sm" href="' + rec.url + '" download="session_' + esc(cs.id) + '_' + Date.now() + '.' + rec.ext + '" data-sfx="soft">' + SWS.icon('download') + '<span>' + esc(t('mp.res.dl')) + '</span></a>'
+        : '<p>' + esc(t('mp.res.noaudio')) + '</p>') + '</div>' +
+      '<div class="row-actions"><button type="button" class="btn btn--primary" id="rReport" data-sfx="open">' + SWS.icon('clipboard') + '<span>' + esc(t('mp.res.report')) + '</span></button>' +
+      '<button type="button" class="btn btn--ghost" id="rDoc">' + SWS.icon('download') + '<span>' + esc(t('mp.res.doc')) + '</span></button>' +
+      '<button type="button" class="btn btn--ghost" id="rAgain">' + SWS.icon('rotate') + '<span>' + esc(t('mp.res.again')) + '</span></button>' +
+      '<button type="button" class="btn btn--ghost" id="rLobby">' + esc(t('mp.res.lobby')) + '</button></div></div>' +
+      '<aside class="panel trail"><h3 style="margin-top:0">' + esc(t('mp.res.trail')) + '</h3><ol>' + S.trail.map(function (s) {
+        var v = s.net >= 3 ? 'good' : s.net <= -2 ? 'poor' : 'mixed';
+        return '<li><span>' + esc(s.text) + '</span><span class="v ' + v + '">' + esc(t('cr.v.' + v)) + '</span></li>'; }).join('') + '</ol></aside>';
+    $('#resultBox').innerHTML = h;
+  }
+  $('#resultBox').addEventListener('click', function (e) {
+    if (e.target.closest('#rReport')) {
+      SWS.ui.missionComplete(S.res, { title: SWS.L(S.cs.title), subtitle: t('mp.res.sub', { t: t('cr.tier.' + SWS.content.tier(S.out)) }),
+        buttons: [{ label: t('mp.res.again'), onClick: startSession }, { label: t('mp.res.lobby'), primary: true, onClick: function () { resetRec(); show('lobby'); paintLobby(); } }] });
+    } else if (e.target.closest('#rDoc')) downloadDoc(true);
+    else if (e.target.closest('#rAgain')) startSession();
+    else if (e.target.closest('#rLobby')) { resetRec(); show('lobby'); paintLobby(); }
+  });
+
+  /* ---------- export Word : TOUT le scénario (toutes les scènes) ---------- */
+  function downloadDoc(withPath) {
+    var cs = S.cs; if (!cs) return;
+    var rtl = SWS.i18n.lang === 'ar', e = esc;
+    var order = [], seen = {}, q = ['start'];
+    while (q.length) { var k = q.shift(); if (seen[k] || !cs.nodes[k]) continue; seen[k] = 1; order.push(k); var nn = getNode(cs, k); nn.choices.forEach(function (c) { q.push(c.next); }); }
+    var h = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="' + (rtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + e(t('mp.doc.title')) + '</title>' +
+      '<style>body{font-family:Arial,Cairo,sans-serif;line-height:1.7;direction:' + (rtl ? 'rtl' : 'ltr') + ';text-align:' + (rtl ? 'right' : 'left') + '}h1{color:#8e0f15;border-bottom:2px solid #8e0f15;padding-bottom:6px}h2{color:#463d38;margin-top:22px}.box{background:#f5f1ea;border:1px solid #d8d0c6;padding:8px 12px}.who{color:#8e0f15;font-weight:bold}.ch{margin:2px 0}.muted{color:#777;font-size:12px}</style></head><body>' +
+      '<h1>' + e(t('mp.doc.case')) + ' : ' + e(SWS.L(cs.title)) + '</h1><div class="box">' + e(SWS.L(cs.desc)) + '</div><h2>' + e(t('mp.doc.roles')) + '</h2><ul>' +
+      cs.roles.map(function (r, i) { return '<li><b>' + e(who(cs, i)) + '</b> — ' + e(SWS.L(r.d)) + '</li>'; }).join('') + '</ul><h2>' + e(t('mp.doc.scenes')) + '</h2>';
+    order.forEach(function (k, idx) {
+      var n = getNode(cs, k);
+      h += '<h3>' + e(t('mp.step', { n: idx + 1 })) + '</h3><div class="box">' + e(n.text) + '</div>' +
+        n.script.map(function (l) { return '<p><span class="who">' + e(l.r >= 0 ? who(cs, l.r) : (l.label || '')) + ' :</span> ' + e(l.text) + '</p>'; }).join('');
+      h += n.choices.length ? '<p class="muted">' + e(t('mp.doc.choice')) + '</p>' + n.choices.map(function (c, i) { return '<p class="ch">' + (i + 1) + '. ' + e(c.text) + '</p>'; }).join('') : '<p class="muted"><b>' + e(t('mp.doc.end')) + '</b></p>';
+    });
+    if (withPath && S.trail.length) h += '<h2>' + e(t('mp.res.trail')) + '</h2><ol>' + S.trail.map(function (s) { return '<li>' + e(s.text) + '</li>'; }).join('') + '</ol>';
+    h += '<hr><p class="muted" style="text-align:center">' + e(t('mp.doc.foot')) + '</p></body></html>';
+    var blob = new Blob(['﻿', h], { type: 'application/msword' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = cs.id + '_' + SWS.i18n.lang + '.doc'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  /* ---------- langue / profil ---------- */
+  SWS.i18n.onChange(function () {
+    paintPlayer(); paintLobby();
+    if (S.view === 'prep') paintPrep();
+    else if (S.view === 'session') { paintSession(); retag(); }
+    else if (S.view === 'result') paintResult();
+  });
+  SWS.on('profile', function () { paintPlayer(); paintLobby(); });
+  paintPlayer(); paintLobby(); paintRec();
+})();
+</script>
+</body>
+</html>

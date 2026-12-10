@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0808"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@300;400;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/sws.css"><script src="assets/js/sws-boot.js"></script>
+<title data-i18n="tk.title">محاكي المساعد الاجتماعي — ورشة الأدوات</title>
+<style>
+.tk-lead{max-width:70ch}
+.tk-note{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;margin-bottom:22px;border:1px solid var(--line-2);border-inline-start:3px solid var(--gold);background:var(--ink-2);font-size:13px;line-height:1.85;color:var(--paper-2)}
+.tk-note .i{flex:none;margin-top:4px;color:var(--gold);font-size:17px}
+.tk-tabs{display:flex;margin-bottom:26px;border:1px solid var(--line-2);background:var(--ink-2);overflow-x:auto;scrollbar-width:none}
+.tk-tabs::-webkit-scrollbar{display:none}
+.tk-tab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;font-size:13px;font-weight:700;color:var(--muted);border-inline-end:1px solid var(--line);white-space:nowrap;transition:color .25s,background .25s}
+html[lang=ar] .tk-tab{font-size:14.5px}
+.tk-tab:last-child{border-inline-end:0}
+.tk-tab:hover{color:var(--paper);background:var(--hover)}
+.tk-tab[aria-selected=true]{color:var(--paper);background:var(--hover);box-shadow:inset 0 -2px 0 var(--red)}
+.tk-h{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:6px}
+.tk-h h2{font-size:22px;font-weight:800;line-height:1.3}
+.tk-sub{font-size:13px;line-height:1.85;color:var(--paper-2);max-width:78ch;margin-bottom:16px}
+
+/* ---------- éditeur de diagrammes ---------- */
+.tk-ed{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:1050px){.tk-ed{grid-template-columns:minmax(0,1fr)}}
+.tk-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:var(--ink-2);border:1px solid var(--line-2)}
+.tk-bar .sep{width:1px;align-self:stretch;background:var(--line-2);margin-inline:4px}
+.tk-bar .btn,.tk-bar select{font-size:12.5px}
+.tk-bar select,.tk-in{padding:7px 10px;background:var(--ink-3);border:1px solid var(--line-3);color:var(--paper);font-size:13px;font-family:inherit;min-width:0}
+.tk-bar select:focus,.tk-in:focus{outline:0;border-color:var(--gold)}
+.tk-pal{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;font-size:12.5px;font-weight:700;background:var(--ink-3);border:1px solid var(--line-3);color:var(--paper);transition:border-color .2s}
+.tk-pal:hover{border-color:var(--gold)}
+.tk-pal svg{width:22px;height:22px;flex:none}
+.tk-pal[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tk-canvas{position:relative;background:#f8f3e9;border:1px solid var(--line-3);box-shadow:0 18px 40px -26px rgba(0,0,0,.7);overflow:hidden}
+.tk-svg{display:block;width:100%;height:auto;aspect-ratio:1000/620;touch-action:none;user-select:none;-webkit-user-select:none;outline:0;color-scheme:light}
+.tk-svg:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.tk-modehint{position:absolute;inset-block-start:8px;inset-inline-start:10px;padding:3px 10px;font-size:11.5px;font-weight:800;color:#fff;background:rgba(179,32,42,.92);border-radius:11px;pointer-events:none}
+.tk-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tk-box{background:var(--ink-2);border:1px solid var(--line-2);padding:14px 16px}
+.tk-box h4{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin-bottom:10px;color:var(--gold)}
+.tk-box p{font-size:12.5px;line-height:1.85;color:var(--paper-2)}
+.tk-f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.tk-f label{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.tk-f .tk-in{width:100%}
+.tk-f textarea.tk-in{min-height:84px;resize:vertical;line-height:1.8}
+.tk-chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:8px}
+.tk-chk input{width:17px;height:17px;accent-color:var(--red)}
+.tk-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.tk-li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.7;color:var(--paper-2)}
+.tk-li .mk{flex:none;width:19px;height:19px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;margin-top:2px;border:1.5px solid var(--faint);color:var(--muted)}
+.tk-li.ok{color:var(--paper)}.tk-li.ok .mk{border-color:var(--ok);background:var(--ok);color:#0b1a10}
+.tk-bar2{height:8px;background:var(--ink-5);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.tk-bar2 i{display:block;height:100%;width:0;background:var(--bad);transition:width .5s var(--ease),background .3s}
+.tk-btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.tk-btn-row .btn{flex:1 1 auto;justify-content:center}
+
+/* ---------- arbre ---------- */
+.tk-tree{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1050px){.tk-tree{grid-template-columns:minmax(0,1fr)}}
+.tk-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.tk-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:start}
+.tk-row .tk-in{width:100%;min-height:38px}
+.tk-row textarea.tk-in{resize:vertical;min-height:38px;line-height:1.6}
+.tk-x{width:34px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-3);color:var(--muted);background:var(--ink-3)}
+.tk-x:hover{color:#fff;background:var(--red);border-color:var(--red)}
+.tk-colh{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:4px;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.05em}
+.tk-colh i{width:34px}
+
+/* ---------- rapport ---------- */
+.tk-rep{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.tk-rep{grid-template-columns:minmax(0,1fr)}}
+.tk-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.tk-grid2{grid-template-columns:minmax(0,1fr)}}
+.tk-plan{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.tk-prow{display:grid;grid-template-columns:1.3fr 1.3fr .8fr .6fr auto;gap:6px;align-items:start}
+@media (max-width:700px){.tk-prow{grid-template-columns:1fr 1fr}}
+.tk-prow .tk-in{width:100%;min-height:38px}
+.tk-warn{display:flex;gap:9px;font-size:12.5px;line-height:1.7;padding:8px 12px;margin-bottom:6px;border-inline-start:3px solid var(--bad);background:rgba(236,74,80,.1)}
+.tk-warn.good{border-color:var(--ok);background:rgba(95,191,146,.1)}
+.tk-warn .i{flex:none;margin-top:3px}
+.tk-paper{background:#fff;color:#1c1a17;padding:34px 38px;border:1px solid #d9d2c3;box-shadow:0 18px 40px -26px rgba(0,0,0,.7);font-size:14px;line-height:1.9}
+.tk-paper h1{font-size:21px;font-weight:800;text-align:center;margin-bottom:4px}
+.tk-paper .meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:14px 0 18px;padding:10px 0;border-block:1px solid #cfc7b6;font-size:12.5px}
+.tk-paper h2{font-size:14.5px;font-weight:800;margin:18px 0 4px;padding-bottom:3px;border-bottom:2px solid #b3202a;color:#8e0f15}
+.tk-paper p{white-space:pre-wrap;font-size:13.5px}
+.tk-paper table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.tk-paper th,.tk-paper td{border:1px solid #cfc7b6;padding:6px 8px;text-align:start;vertical-align:top}
+.tk-paper th{background:#f1ebde;font-weight:800}
+.tk-paper .conf{margin-top:22px;padding-top:8px;border-top:1px dashed #8a8170;font-size:11px;color:#5a5346;text-align:center}
+.tk-paper .empty{color:#9a9384;font-style:italic}
+@media print{
+  body *{visibility:hidden!important}
+  .tk-paper,.tk-paper *{visibility:visible!important}
+  .tk-paper{position:absolute;inset:0 0 auto 0;border:0;box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+<script src="assets/js/sws-icons.js"></script><div class="curtain"></div>
+<header class="nav is-solid"><a class="brand" href="index.html" data-nav aria-label="Social Worker Simulator"><svg class="i mark" aria-hidden="true"><use href="#i-logo"/></svg><div><b>SOCIAL WORKER</b><span>SIMULATOR</span></div></a><div class="nav-right"><nav class="links" data-i18n-attr="aria-label:nav.modes"><a href="index.html" data-nav data-i18n="nav.home"></a><a href="TRAINING MODE.html" data-nav data-i18n="nav.training"></a><a href="CAREER MODE.html" data-nav data-i18n="nav.career"></a><a href="MULTIPLAYER MODE.html" data-nav data-i18n="nav.multi"></a><a href="SKILLS LAB.html" data-nav data-i18n="nav.lab"></a><a href="TOOLS STUDIO.html" data-nav class="is-active" aria-current="page" data-i18n="nav.tools"></a><a href="PROFILE.html" data-nav data-i18n="nav.profile"></a></nav><div class="ctl"><div class="seg" role="group" aria-label="Language"><button type="button" class="ar" data-lang="ar" aria-pressed="false" data-sfx="none">ع</button><button type="button" data-lang="fr" aria-pressed="false" data-sfx="none">FR</button><button type="button" data-lang="en" aria-pressed="false" data-sfx="none">EN</button></div><button type="button" class="icon-btn theme-btn" data-theme-btn data-sfx="soft"><svg class="i t-auto" aria-hidden="true"><use href="#i-auto"/></svg><svg class="i t-light" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i t-dark" aria-hidden="true"><use href="#i-moon"/></svg></button><button type="button" class="icon-btn theme-btn" data-open-settings data-sfx="none" data-i18n-attr="aria-label:nav.settings;title:nav.settings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button><a class="pchip" href="PROFILE.html" data-nav data-profile-chip></a><button class="vinyl vinyl--sm" data-vinyl aria-pressed="false" aria-label="Play / pause music" title="Through the open window" data-sfx="none"><span class="vinyl-plinth"></span><span class="vinyl-disc"><span class="vinyl-label"></span></span><span class="vinyl-arm"><span class="vinyl-rod"></span><span class="vinyl-head"></span></span><span class="vinyl-caption">Through the open window</span></button></div></div></header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow" data-i18n="tk.eyebrow">وضع جديد · 02</p>
+      <h1 style="margin-top:16px"><span>Tools</span> <span class="red">Studio</span></h1>
+      <p class="lead tk-lead" data-i18n="tk.lead"></p>
+    </div>
+  </div>
+
+  <div class="tk-note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="tk.honest"></span></div>
+
+  <div class="tk-tabs" role="tablist" id="tkTabs">
+    <button class="tk-tab" role="tab" data-tab="geno" aria-selected="true" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> <span data-i18n="tk.tab.geno"></span></button>
+    <button class="tk-tab" role="tab" data-tab="eco" aria-selected="false" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg> <span data-i18n="tk.tab.eco"></span></button>
+    <button class="tk-tab" role="tab" data-tab="tree" aria-selected="false" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg> <span data-i18n="tk.tab.tree"></span></button>
+    <button class="tk-tab" role="tab" data-tab="rep" aria-selected="false" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg> <span data-i18n="tk.tab.rep"></span></button>
+  </div>
+
+  <section class="tk-panel" id="tab-geno" role="tabpanel">
+    <div class="tk-h"><h2 data-i18n="tk.geno.h"></h2></div><p class="tk-sub" data-i18n="tk.geno.s"></p>
+    <div class="tk-ed" id="edGeno"></div>
+  </section>
+
+  <section class="tk-panel" id="tab-eco" role="tabpanel" hidden>
+    <div class="tk-h"><h2 data-i18n="tk.eco.h"></h2></div><p class="tk-sub" data-i18n="tk.eco.s"></p>
+    <div class="tk-ed" id="edEco"></div>
+  </section>
+
+  <section class="tk-panel" id="tab-tree" role="tabpanel" hidden>
+    <div class="tk-h"><h2 data-i18n="tk.tree.h"></h2></div><p class="tk-sub" data-i18n="tk.tree.s"></p>
+    <div class="tk-tree">
+      <div class="tk-side" id="trForm"></div>
+      <div class="tk-side">
+        <div class="tk-bar">
+          <div class="seg" role="group" id="trView">
+            <button type="button" data-v="p" aria-pressed="true" data-sfx="soft" data-i18n="tk.tree.vp"></button>
+            <button type="button" data-v="o" aria-pressed="false" data-sfx="soft" data-i18n="tk.tree.vo"></button>
+          </div>
+          <span class="sep"></span>
+          <button type="button" class="btn btn--ghost btn--sm" id="trSvg" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> SVG</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="trPng" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> PNG</button>
+        </div>
+        <div class="tk-canvas"><svg class="tk-svg" id="trSvgEl" viewBox="0 0 1000 620" role="img" data-i18n-attr="aria-label:tk.tab.tree"></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tk-panel" id="tab-rep" role="tabpanel" hidden>
+    <div class="tk-h"><h2 data-i18n="tk.rep.h"></h2></div><p class="tk-sub" data-i18n="tk.rep.s"></p>
+    <div class="tk-rep">
+      <div class="tk-side" id="rpForm"></div>
+      <div class="tk-side">
+        <div class="tk-bar">
+          <button type="button" class="btn btn--ghost btn--sm" id="rpCopy" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-clipboard"/></svg> <span data-i18n="tk.rep.copy"></span></button>
+          <button type="button" class="btn btn--ghost btn--sm" id="rpPrint" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg> <span data-i18n="tk.rep.print"></span></button>
+          <button type="button" class="btn btn--ghost btn--sm" id="rpDoc" data-sfx="soft"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> Word</button>
+        </div>
+        <article class="tk-paper" id="rpPaper"></article>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="credit"><span class="by"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b data-i18n="credit.by">إنشاء: عبد اللطيف فاتح</b></span><span data-i18n="credit.rights">كل حقوق محفوظة 2026 - 2027</span></footer>
+
+<script src="assets/js/sws-core.js"></script><script src="assets/js/sws-i18n.js"></script><script src="assets/js/sws-lang.js"></script><script src="assets/js/sws-theme.js"></script><script src="assets/js/sws-data.js"></script><script src="assets/js/sws-engine.js"></script><script src="assets/js/sws-config.js"></script><script src="assets/js/sws-remote.js"></script><script src="assets/js/sws-charart.js"></script><script src="assets/js/sws-characters.js"></script><script src="assets/js/sws-anim.js"></script><script src="assets/js/sws-audio.js"></script><script src="assets/js/content-ma.js"></script><script src="assets/js/sws-ui.js"></script>
+<script src="assets/js/sws-tools.js"></script>
+<script src="assets/js/sws-tools-ui.js"></script>
+</body>
+</html>
